@@ -11,7 +11,7 @@ const extension = location.protocol === 'chrome-extension:';
 const apiRoot = extension ? 'http://127.0.0.1:47821/api/' : new URL('api/',location.href).href;
 const localDay = (d = new Date()) => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const newId = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const blank = () => ({id:newId(),date:localDay(),original:'',polished:'',question:'',answer:'',review:'',sample:false,version:0});
+const blank = () => ({id:newId(),date:localDay(),original:'',polished:'',question:'',answer:'',review:'',mood:'',scene:'alps',sample:false,version:0});
 let entry = blank(), connection = {}, activeRequest = 0, handoffAction = '', recognition;
 const say = s => { $('status').textContent = s; };
 const snapshot = () => {
@@ -24,41 +24,54 @@ function showWriter(value) {
   $('writer').hidden = false; $('archive').hidden = true; $('handoff').hidden = true;
   $('writeNav').setAttribute('aria-current','page'); $('archiveNav').removeAttribute('aria-current');
   $('today').textContent = new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date(value.date+'T12:00:00'));
+  $('today').dateTime = value.date;
+  $('welcome').textContent = value.version ? '다시 펼친 하루' : '잠깐, 쉬어갈까요?';
+  $('moodHeading').textContent = value.date < localDay() ? '그날 마음은 어땠어요?' : '지금 마음은 어때요?';
   $('demoTag').hidden = !value.sample; $('draftSection').hidden = !value.polished; $('reflection').hidden = !value.question;
   $('question').textContent = value.question; $('reviewText').textContent = value.review; $('reviewText').hidden = !value.review;
-  $('codexResult').hidden = true; say(''); snapshot();
+  $('writingTools').open = Boolean(value.polished || value.question || value.sample);
+  $('receipt').hidden = true;
+  renderScenery(entry); showChoices($('moods'), 'mood', entry.mood);
+  $('codexResult').hidden = true; say(''); snapshot(); window.scrollTo(0,0);
 }
 function archive() {
   activeRequest++; recognition?.stop(); snapshot(); $('writer').hidden = true; $('archive').hidden = false; $('handoff').hidden = true;
-  $('archiveNav').setAttribute('aria-current','page'); $('writeNav').removeAttribute('aria-current'); say(''); list();
+  $('archiveNav').setAttribute('aria-current','page'); $('writeNav').removeAttribute('aria-current'); say(''); list(); window.scrollTo(0,0);
 }
-function list() {
-  const term = $('search').value.trim().toLowerCase(); $('entries').replaceChildren();
-  let items;
+function readEntries() {
   try {
-    items = Object.keys(localStorage).filter(k => k.startsWith(entryPrefix)).flatMap(k => {
-      try {const v = JSON.parse(localStorage.getItem(k)); return v?.id && typeof v.original==='string' ? [v] : [];} catch { return []; }
-    }).filter(v => [v.date,v.original,v.polished,v.question,v.answer].join(' ').toLowerCase().includes(term)).sort((a,b) => b.updated - a.updated);
-  } catch { say('이 브라우저가 일기 보관함 접근을 차단했습니다.'); return; }
-  $('count').textContent = items.length ? '기록 '+items.length+'개' : term ? '검색 결과가 없습니다.' : '저장한 일기가 여기에 모입니다.';
-  for(const v of items) {
-    const button = document.createElement('button'), meta = document.createElement('small'), title = document.createElement('strong');
-    button.className = 'entry'; meta.textContent = v.date+(v.sample?' · 가상 시연':''); title.textContent = (v.polished||v.original).slice(0,85);
-    button.append(meta,title); button.onclick=()=>{if(canReplace())showWriter(v);}; $('entries').append(button);
+    return Object.keys(localStorage).filter(key => key.startsWith(entryPrefix)).flatMap(key => {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value?.id && typeof value.original === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date) && !Number.isNaN(dateAtNoon(value.date).getTime()) ? [value] : [];
+      } catch { return []; }
+    }).sort((a,b) => (b.created || b.updated || 0) - (a.created || a.updated || 0));
+  } catch {
+    say('이 브라우저가 일기 보관함 접근을 차단했어요.');
+    return [];
   }
 }
-const content = v => JSON.stringify([v.original,v.polished,v.question,v.answer,v.review]);
+function list() { renderArchive(readEntries(), $('search').value.trim().toLowerCase()); }
+const content = v => JSON.stringify([v.original,v.polished,v.question,v.answer,v.review,v.mood,v.scene].map(value => value || ''));
 function canReplace() {
   snapshot(); let stored; try {stored=JSON.parse(localStorage.getItem(entryPrefix+entry.id));}catch{}
-  return !(entry.original||entry.polished||entry.answer) || (stored && content(stored)===content(entry)) || confirm('저장하지 않은 변경을 닫을까요?');
+  const changed = stored ? content(stored) !== content(entry) : Boolean(entry.original || entry.polished || entry.answer || entry.question || entry.mood);
+  return !changed || confirm('저장하지 않은 변경을 닫을까요?');
 }
 function save() {
-  snapshot(); if(!entry.original.trim()) {say('먼저 오늘의 기록을 한 문장 남겨 주세요.');$('original').focus();return;}
+  snapshot();
+  if(!entry.original.trim() && !Object.hasOwn(moods, entry.mood)) {say('기분 하나를 고르거나 한마디를 적어 주세요.');$('moods').firstElementChild.focus();return;}
   try {
     const prev=JSON.parse(localStorage.getItem(entryPrefix+entry.id));
-    if(prev && prev.version!==entry.version){say('다른 탭에서 수정한 기록입니다. 다시 읽기에서 최신 기록을 열어 주세요.');return;}
-    const next={...entry,version:entry.version+1,updated:Date.now()};
-    localStorage.setItem(entryPrefix+entry.id,JSON.stringify(next)); entry=next; snapshot(); say('저장했습니다. 다시 읽기에서 확인할 수 있어요.');
+    if(prev && prev.version!==entry.version){say('다른 탭에서 수정한 기록이에요. 내 기록에서 최신 내용을 열어 주세요.');return;}
+    const now = Date.now();
+    const next={...entry,version:(Number(entry.version)||0)+1,created:entry.created || prev?.updated || now,updated:now};
+    localStorage.setItem(entryPrefix+entry.id,JSON.stringify(next)); entry=next; snapshot();
+    $('receiptTitle').textContent = '오늘의 마음을 담아두었어요.';
+    $('receiptText').textContent = entry.original.trim() || moods[entry.mood] || '';
+    $('receipt').hidden = false;
+    selectMonth(yearMonth(entry.date), [], entry.date);
+    say('이 브라우저에 저장했어요.');
   } catch {say('저장 공간을 사용할 수 없습니다. 원문을 복사해 보관해 주세요.');}
 }
 async function api(action, data, timeout) {
@@ -122,11 +135,29 @@ $('original').oninput=()=>{activeRequest++;$('handoff').hidden=true;if(entry.ori
 $('polished').oninput=()=>{activeRequest++;entry.review='';$('reviewText').hidden=true;$('handoff').hidden=true;snapshot();}; $('answer').oninput=snapshot;
 $('save').onclick=save;$('mic').onclick=startVoice;
 for(const [id,action] of [['draft','draft'],['review','review'],['reflect','reflect'],['codex','codex']]) $(id).onclick=()=>generate(action);
-$('newEntry').onclick=()=>{if(canReplace())showWriter(blank());};$('writeNav').onclick=()=>showWriter(entry);$('archiveNav').onclick=archive;$('search').oninput=list;
+function newEntry() {
+  if(canReplace()) showWriter(blank());
+}
+$('newEntry').onclick=newEntry; $('another').onclick=newEntry;
+$('writeNav').onclick=()=>showWriter(entry); $('archiveNav').onclick=archive; $('search').oninput=list;
+$('receiptArchive').onclick=()=>{$('search').value='';archive();};
+$('prevMonth').onclick=()=>shiftMonth(-1); $('nextMonth').onclick=()=>shiftMonth(1);
+buildChoices($('moods'), moods, 'mood', value => {
+  entry.mood = entry.mood === value ? '' : value;
+  showChoices($('moods'), 'mood', entry.mood);
+  $('receipt').hidden = true; say(''); snapshot();
+});
+buildChoices($('scenes'), scenes, 'scene', value => {
+  entry.scene = value; renderScenery(entry);
+  $('receipt').hidden = true; say(''); snapshot();
+});
+for (const field of ['original','polished','answer']) {
+  $(field).addEventListener('input', () => { $('receipt').hidden = true; say(''); });
+}
 $('demo').onclick=()=>{if(canReplace()){showWriter({...blank(),original:sample,sample:true});say('가상 기록입니다. AI 버튼으로 시연 예시를 확인하세요.');}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('promptText').value);say('요청문을 복사했습니다.');}catch{$('promptText').focus();$('promptText').select();say('선택된 요청문을 복사해 주세요.');}};
 $('apply').onclick=()=>{const t=$('returned').value.trim();if(!t){say('먼저 답변을 붙여넣으세요.');return;}applyResult(handoffAction,t);$('handoff').hidden=true;say('붙여넣은 답변을 반영했습니다.');};
 $('closeHandoff').onclick=()=>{$('handoff').hidden=true;};
 window.addEventListener('storage',()=>{if(!$('archive').hidden)list();});
 try{const saved=JSON.parse(sessionStorage.getItem('mallo.working'));if(saved?.id&&saved?.date&&typeof saved.original==='string')entry=saved;}catch{}
-showWriter(entry);connect();
+showWriter(entry);loadSceneryCredits();connect();

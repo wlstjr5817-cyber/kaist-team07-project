@@ -1,1 +1,8 @@
-.popup{width:292px;padding:22px}.popup h1{font-size:30px}.popup p{margin:6px 0 16px;font-size:15px}.popup button{width:100%;margin-bottom:7px}.popup small{display:block}
+.popup { width: 300px; padding: 12px; }
+.popup .landscape { height: 132px; }
+.popup .landscape-title { left: 16px; bottom: 13px; }
+.popup h1 { font-size: 30px; }
+.popup #stamp { font-size: 12px; }
+.popup p { margin: 13px 2px; font-size: 15px; }
+.popup button { width: 100%; margin-bottom: 6px; }
+.popup small { display: block; }

@@ -6,14 +6,13 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import './web/prompts.js';
+import {staticFiles} from './static-files.mjs';
 
 const site=new URL('./web/',import.meta.url);
 const port=47821;
 const extensionOrigin='chrome-extension://ohmapcblmcjgfpabopohmffojlooljig';
 const hosts=new Set(['127.0.0.1:'+port,'localhost:'+port]);
 const origins=new Set([extensionOrigin,...[...hosts].map(host=>'http://'+host)]);
-const staticFiles={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/prompts.js':'prompts.js','/style.css':'style.css'};
-const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript'};
 const windows=process.platform==='win32';
 
 function executable(envName,name,candidates) {
@@ -80,9 +79,9 @@ export function createApp(provider=ask,advertised=capabilities){
     const reply=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj));};
     if(!hosts.has(req.headers.host)){reply(403,{error:'host'});return;}
     const url=new URL(req.url,'http://127.0.0.1');
-    if(req.method==='GET'&&Object.hasOwn(staticFiles,url.pathname)){
-      const file=staticFiles[url.pathname];
-      try{const bytes=await readFile(new URL(file,site));res.writeHead(200,{'Content-Type':mime[path.extname(file)]+'; charset=utf-8','X-Content-Type-Options':'nosniff'});res.end(bytes);}catch{reply(404,{error:'file'});}return;
+    if(req.method==='GET'&&staticFiles.has(url.pathname)){
+      const [file,type]=staticFiles.get(url.pathname);
+      try{const bytes=await readFile(new URL(file,site));res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff'});res.end(bytes);}catch{reply(404,{error:'file'});}return;
     }
     if(!url.pathname.startsWith('/api/')){reply(404,{error:'path'});return;}
     const origin=req.headers.origin;
