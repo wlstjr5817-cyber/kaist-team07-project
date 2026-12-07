@@ -123,19 +123,31 @@ function renderCalendar(items) {
   for (let day = 1; day <= count; day++) {
     const iso = visibleMonth + '-' + String(day).padStart(2, '0');
     const itemsForDay = days.get(iso) || [];
-    const button = element('button', 'day', String(day));
+    const button = element('button', 'day');
+    button.append(element('span', 'day-number', String(day)));
     button.dataset.date = iso;
     button.setAttribute('aria-pressed', String(iso === selectedDay));
-    button.setAttribute('aria-label', day + '일, 기록 ' + itemsForDay.length + '개');
+    let description = day + '일, 기록 ' + itemsForDay.length + '개';
     if (iso === localDay()) button.setAttribute('aria-current', 'date');
     if (itemsForDay.length) {
       const markers = element('span', 'day-markers');
       markers.setAttribute('aria-hidden', 'true');
-      for (const item of itemsForDay.slice(0, 3)) {
-        markers.append(element('i', 'dot dot-' + (Object.hasOwn(moods, item.mood) ? item.mood : 'plain')));
+      const recent = itemsForDay.find(item => Object.hasOwn(moods, item.mood));
+      if (recent) {
+        markers.append(moodFace(recent.mood));
+        description += ', 최근 남긴 기분 ' + moods[recent.mood];
+      } else {
+        markers.append(element('span', 'day-note'));
+        description += ', 글만 남긴 날';
+      }
+      if (itemsForDay.length > 1) {
+        const others = itemsForDay.length - 1;
+        markers.append(element('small', 'day-extra', others > 99 ? '99+' : '+' + others));
       }
       button.append(markers);
     }
+    button.setAttribute('aria-label', description);
+    button.title = description;
     button.addEventListener('click', () => {
       selectedDay = iso;
       list();

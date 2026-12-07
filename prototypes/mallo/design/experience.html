@@ -64,7 +64,13 @@ body[data-scene="jeju"]{--scene-ink:#386264;--scene-wash:#e4edeb}
 .calendarFrame{border:1px solid var(--line);border-radius:12px;background:var(--sheet);padding:17px 20px;margin:0 0 19px}.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calhead h2{font-family:var(--serif);font-size:25px;letter-spacing:-.055em}.calnav{display:flex;gap:5px}.calnav button{border:1px solid var(--line);border-radius:50%;width:42px;min-height:42px;position:relative}.calnav button:hover{background:#edece0}.calnav button:after{content:"";display:inline-block;width:8px;height:8px;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg)}.calnav button:first-child:after{transform:rotate(-135deg)}
 .weekdays,.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.weekdays{font-size:13px;text-align:center;color:var(--soft);margin-bottom:4px}
 .calDay{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:2px;min-height:49px;padding:4px 1px;border:1px solid transparent;border-radius:8px;line-height:1.3;font-size:15px;font-variant-numeric:tabular-nums}.calDay[aria-current="date"] .num{text-decoration:underline;text-underline-offset:3px}.calDay:hover{background:#edece1}.calDay[aria-pressed="true"]{border-color:var(--scene-ink);background:#edf1e6}.calDay.hasNotes{font-weight:750}
-.calMarks{display:flex;gap:2px;height:8px;justify-content:center;align-items:center}.calMark{height:8px;width:8px;border-radius:50%;background:var(--moodTint,#788574)}.calScene{display:inline-block;width:13px;height:4px;margin-left:1px;border-radius:2px}.calScene[data-place="swiss"]{background:#5a7f76}.calScene[data-place="japan"]{background:#798052}.calScene[data-place="jeju"]{background:#ab795f}.calhelp{margin-top:7px;color:var(--soft);font-size:12px}.caldayHead{margin:14px 0 4px;font-size:16px}.selectedEntries{margin:8px 0 20px}.entryMeta{color:var(--soft);font-size:13px;margin-top:3px}.detailScene{margin:4px 0 12px;color:var(--soft);font-size:13px}
+.calMarks{display:flex;position:relative;gap:1px;min-width:24px;height:28px;justify-content:center;align-items:flex-start}
+.calMarks .moodFace{transform:scale(.92);transform-origin:top center;margin-inline:-1px}
+.calDay{padding:2px 0;gap:1px}.calDay .num{line-height:1.15}
+.calMore{align-self:flex-start;margin:3px 0 0 -1px;color:#384f47;font:700 10px/15px var(--sans);letter-spacing:-.045em}
+.calPaper{position:relative;display:block;width:17px;height:19px;margin-top:2px;border:1.5px solid #80704f;border-radius:2px 5px 2px 2px;background:#f8e9c9;transform:rotate(-6deg)}
+.calPaper::after{content:"";position:absolute;left:3px;top:6px;width:8px;height:1px;background:#82775c;box-shadow:0 3px #82775c}
+.calScene{display:inline-block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:11px;height:2px;border-radius:2px}.calScene[data-place="swiss"]{background:#5a7f76}.calScene[data-place="japan"]{background:#798052}.calScene[data-place="jeju"]{background:#ab795f}.calhelp{margin-top:7px;color:var(--soft);font-size:12px}.caldayHead{margin:14px 0 4px;font-size:16px}.selectedEntries{margin:8px 0 20px}.entryMeta{color:var(--soft);font-size:13px;margin-top:3px}.detailScene{margin:4px 0 12px;color:var(--soft);font-size:13px}
 @media(max-width:700px){.calendarFrame{padding:14px 9px}.monthGrid,.weekdays{gap:1px}.calDay{min-height:45px}.calhead{padding:0 4px}.calhead h2{font-size:22px}.moodChoice{font-size:12px;min-height:57px}.moodFace{transform:scale(.93)}.moodBlock{margin-bottom:14px}}
 .monthlyMoods{margin:0 0 23px;padding:0 1px}.monthlyMoods summary{font-size:15px;font-weight:700;padding:9px 0;cursor:pointer}.monthlyMoods small{font-weight:400;color:var(--soft);font-size:12px;margin-left:8px}.monthlyMoods ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px 16px}.monthlyMoods li{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink)}.monthlyMoods li strong{font-size:12px}.monthlyMoods .moodFace,.entrycard .moodFace{transform:scale(.78);margin:-3px -2px}.entrycard .moodFace{margin-right:5px}.calnav button{min-height:44px;width:44px}
 @media(pointer:coarse),(max-width:700px){.tabs button,.chip,.textbtn,.primary,.secondary,.day,.sceneSwitch{min-height:44px}.calDay{min-height:44px}}
@@ -91,7 +97,7 @@ body[data-scene="jeju"]{--scene-ink:#386264;--scene-wash:#e4edeb}
 </section>
 <section id="archive" class="view column" hidden aria-labelledby="archiveTitle">
   <div class="sectionhead"><h1 id="archiveTitle">나의 기록 달력</h1><p>날짜를 눌러 그날 남긴 기분과 문장을 꺼내 봐요.</p></div>
-  <div class="calendarFrame"><div class="calhead"><h2 id="monthTitle" aria-live="polite"></h2><div class="calnav"><button id="prevMonth" aria-label="이전 달"></button><button id="nextMonth" aria-label="다음 달"></button></div></div><div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="monthGrid" class="monthGrid" role="group" aria-label="날짜 선택"></div><p class="calhelp">점은 남긴 기분, 짧은 선은 그날 고른 풍경이에요.</p></div>
+  <div class="calendarFrame"><div class="calhead"><h2 id="monthTitle" aria-live="polite"></h2><div class="calnav"><button id="prevMonth" aria-label="이전 달"></button><button id="nextMonth" aria-label="다음 달"></button></div></div><div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div id="monthGrid" class="monthGrid" role="group" aria-label="날짜 선택"></div><p class="calhelp">표정은 그날의 기분, 작은 쪽지는 글만 남긴 날이에요.</p></div>
   <details class="monthlyMoods" open><summary>이달의 기분 <small id="monthMoodNote"></small></summary><ul id="monthMoods"></ul></details>
   <div class="emptybox" id="empty"><h2>첫 장을 비워 뒀어요.</h2><p>남기고 싶은 기분이나 말이 생기면 여기서 다시 만나요.</p><div class="actions"><button class="secondary" data-go="write">오늘 남기기</button></div></div>
   <div id="archiveTools" hidden><label class="searchrow" for="search"><span>기록 찾기</span><input class="field" id="search" type="search" placeholder="문장, 날짜 또는 기분"></label><div id="dayResult"><h3 id="selectedDateTitle" class="caldayHead"></h3><div id="selectedDateEntries" class="selectedEntries entrylist"></div></div><div id="entryList" class="entrylist"></div><p id="noMatch" class="helper" hidden>이 단어로 찾은 기록이 없어요.</p></div>
@@ -255,9 +261,16 @@ function renderCalendar(entries){
     if(k===localDay())button.setAttribute('aria-current','date');
     const dayMoods=[...new Set(list.map(n=>n.mood).filter(id=>moodFor(id)))];
     const dayScenes=[...new Set(list.map(n=>n.scene).filter(id=>placeFor(id)))];
-    button.setAttribute('aria-label',[dateText(date),list.length?'기록 '+list.length+'개':'기록 없음',...dayMoods.map(id=>moodFor(id).label),...dayScenes.map(id=>placeFor(id).label)].join(', '));
+    const dayLabel=[dateText(date),list.length?'기록 '+list.length+'개':'기록 없음'];
+    if(list.length&&!dayMoods.length)dayLabel.push('글만 남긴 날');
+    button.setAttribute('aria-label',[...dayLabel,...dayMoods.map(id=>moodFor(id).label),...dayScenes.map(id=>placeFor(id).label)].join(', '));
     num.className='num';num.textContent=String(day);marks.className='calMarks';marks.setAttribute('aria-hidden','true');
-    for(const id of dayMoods.slice(0,3)){const dot=document.createElement('span');dot.className='calMark';dot.dataset.face=id;marks.append(dot);}
+    if(dayMoods.length){
+      marks.append(face(dayMoods[0]));
+      if(dayMoods.length>1){const count=document.createElement('span');count.className='calMore';count.textContent='+'+(dayMoods.length-1);marks.append(count);}
+    }else if(list.length){
+      const paper=document.createElement('span');paper.className='calPaper';marks.append(paper);
+    }
     if(dayScenes.length){const bar=document.createElement('span');bar.className='calScene';bar.dataset.place=dayScenes[0];marks.append(bar);}
     button.append(num,marks);button.onclick=()=>{selectedDate=k;find('search').value='';renderArchive();grid.querySelector('[data-date="'+k+'"]').focus({preventScroll:true});};grid.append(button);
   }
