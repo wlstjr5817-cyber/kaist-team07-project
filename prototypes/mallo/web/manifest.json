@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "말로일기 · Team 07",
+  "description": "말로 남기고, 내 말투로 고치고, 다시 읽는 일기",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxlVdAkPkSMi55px+oemyhflZpzOX+0toBG8JcJIA0XnOPIqKbt/9ahfmWzuBJAFAZPJ3oHHP4pTw/PNWLr/EV+PMDqoa6nQz8y5FMskj0CI99VZDTWX5PM5uuWESb3OJnsu6bcV3So289xwGc+9yVHeeGyIKgM1Avc0+1LkpD3HlyJaXE2XoRxdeikwb7ewBDeez/4nydmVG/XXg4yHcJvv9KMquy5Bz9C4v7Nv/jhQDPCOp2CWBtM8/eANYug3uE473rdHkEGpgLupgH4G9zkt/ozElodHYo6CXDvPkcvprS1P78i7v7PHOciR+HEDVYII3PCw5udXGAXciwSLt1wIDAQAB",
+  "action": {"default_title": "말로일기 열기", "default_popup": "popup.html"},
+  "permissions": ["sidePanel"],
+  "side_panel": {"default_path":"index.html"},
+  "background": {"service_worker": "launch.js"},
+  "host_permissions": ["http://127.0.0.1/*"]
+}
