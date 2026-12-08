@@ -1,0 +1,38 @@
+@font-face {
+  font-family: "Journal Hand";
+  src: url("fonts/journal.woff2") format("woff2");
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; background: white; color: #3e3444; }
+body { margin: 0; font: 16px/1.72 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.wrap { width: min(100% - 40px, 850px); margin-inline: auto; }
+header { border-bottom: 1px solid #eee8ef; }
+.back { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; font-size: .94rem; }
+.back span { font-size: 1.65rem; line-height: 1; }
+a { color: #684580; text-underline-offset: .22em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid #6d4285; outline-offset: 3px; }
+.intro { padding-block: clamp(27px, 5vw, 52px) 16px; max-width: 580px; }
+h1, h2 { font-family: "Journal Hand", "Malgun Gothic", sans-serif; font-weight: 400; line-height: 1.2; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.35rem); margin: 0; }
+.intro p { color: #5c5262; font-size: 1.07rem; margin-block: 8px 0; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-bottom: 26px; }
+nav a { border: 1px solid #e4d9ea; border-radius: 22px; text-decoration: none; min-height: 42px; padding: 7px 13px; font-size: .9rem; background: #fbf8fd; }
+section { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 38px); align-items: center; border-top: 1px solid #e9e2ec; padding-block: 28px; scroll-margin-block-start: 12px; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.15rem); margin: 0 0 10px; }
+section p, details p { margin: 8px 0 0; }
+strong { font-weight: 630; color: #533a64; }
+section img { width: 100%; display: block; height: auto; border: 1px solid #eee7f1; border-radius: 14px; }
+blockquote { margin: 0; padding: 20px; border-left: 3px solid #cab3dd; border-radius: 0 12px 12px 0; background: #f7f1fa; }
+blockquote small { color: #685474; }
+blockquote p { font: 1.45rem/1.45 "Journal Hand", "Malgun Gothic", sans-serif; margin-top: 4px; }
+aside { padding: 8px 0; border-top: 1px solid #e9e2ec; }
+details { padding: 5px 0; }
+summary { cursor: pointer; color: #5e426e; min-height: 44px; padding-block: 9px; }
+details p { margin: 0 0 10px; }
+footer { padding: 20px 0 42px; }
+.start { display: inline-block; padding: 10px 20px; background: #e8d9f2; border-radius: 14px; color: #493355; text-decoration: none; font-weight: 600; }
+@media (max-width: 650px) {
+  section { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 22px; }
+  section img { max-width: 390px; justify-self: center; }
+}
