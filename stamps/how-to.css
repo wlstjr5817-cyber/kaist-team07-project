@@ -32,6 +32,7 @@ summary { cursor: pointer; color: #5e426e; min-height: 44px; padding-block: 9px;
 details p { margin: 0 0 10px; }
 .find-ways { margin: 0 0 12px; padding-left: 1.2em; }
 .find-ways li { margin: 0 0 6px; }
+.shots { display: grid; gap: 12px; }
 footer { padding: 20px 0 42px; }
 .start { display: inline-block; padding: 10px 20px; background: #e8d9f2; border-radius: 14px; color: #493355; text-decoration: none; font-weight: 600; }
 @media (max-width: 650px) {
@@ -41,7 +42,9 @@ footer { padding: 20px 0 42px; }
 @media print {
   @page { size: A4; margin: 14mm 12mm; }
   header, nav, footer .start { display: none; }
-  section { break-inside: avoid; padding-block: 16px; }
+  section { break-inside: avoid; padding-block: 12px; }
+  footer { padding: 6px 0 0; }
+  details { margin: 0; }
   details::details-content { content-visibility: visible; display: block; }
   details summary { list-style: none; font-weight: 600; }
   details summary::-webkit-details-marker { display: none; }
