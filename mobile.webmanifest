@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "말로일기",
+  "short_name": "말로일기",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f2e7",
+  "theme_color": "#f6f2e7",
+  "icons": [
+    {"src": "icons/icon-128.png", "sizes": "128x128", "type": "image/png"},
+    {"src": "icons/touch-180.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
