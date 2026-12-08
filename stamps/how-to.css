@@ -36,3 +36,12 @@ footer { padding: 20px 0 42px; }
   section { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 22px; }
   section img { max-width: 390px; justify-self: center; }
 }
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  header, nav, footer .start { display: none; }
+  section { break-inside: avoid; padding-block: 16px; }
+  details::details-content { content-visibility: visible; display: block; }
+  details summary { list-style: none; font-weight: 600; }
+  details summary::-webkit-details-marker { display: none; }
+  footer::after { content: "말로일기 · wlstjr5817-cyber.github.io/kaist-team07-project/stamps/"; color: #7a6e80; font-size: 13px; }
+}
