@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "말로일기 · 마음 서랍",
+  "version": "2.0.0",
+  "description": "42가지 마음을 고르고 말로 일기를 쓰거나, 마음 서랍에서 지난 기록을 찾아요.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxlVdAkPkSMi55px+oemyhflZpzOX+0toBG8JcJIA0XnOPIqKbt/9ahfmWzuBJAFAZPJ3oHHP4pTw/PNWLr/EV+PMDqoa6nQz8y5FMskj0CI99VZDTWX5PM5uuWESb3OJnsu6bcV3So289xwGc+9yVHeeGyIKgM1Avc0+1LkpD3HlyJaXE2XoRxdeikwb7ewBDeez/4nydmVG/XXg4yHcJvv9KMquy5Bz9C4v7Nv/jhQDPCOp2CWBtM8/eANYug3uE473rdHkEGpgLupgH4G9zkt/ozElodHYo6CXDvPkcvprS1P78i7v7PHOciR+HEDVYII3PCw5udXGAXciwSLt1wIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "말로일기 열기"
+  },
+  "background": {
+    "service_worker": "launch.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ]
+}
