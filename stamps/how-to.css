@@ -30,6 +30,8 @@ aside { padding: 8px 0; border-top: 1px solid #e9e2ec; }
 details { padding: 5px 0; }
 summary { cursor: pointer; color: #5e426e; min-height: 44px; padding-block: 9px; }
 details p { margin: 0 0 10px; }
+.find-ways { margin: 0 0 12px; padding-left: 1.2em; }
+.find-ways li { margin: 0 0 6px; }
 footer { padding: 20px 0 42px; }
 .start { display: inline-block; padding: 10px 20px; background: #e8d9f2; border-radius: 14px; color: #493355; text-decoration: none; font-weight: 600; }
 @media (max-width: 650px) {
