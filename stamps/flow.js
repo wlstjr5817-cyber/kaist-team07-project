@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const prefix='mallo.design.stamps.v1.', entryPrefix=prefix+'entry.', draftKey=prefix+'draft';
   const feelings=globalThis.MalloFeelings, six=['calm','excited','proud','hurt','anxious','tired'];
-  let selected=[],activeGroup='',editId='',activeEntry='',recording=null,usedVoice=false;
+  let selected=[],activeGroup='',editId='',activeEntry='',recording=null,usedVoice=false,asked=null,day='';
   const make=(tag,cls='',text='')=>{
     const e=document.createElement(tag);
     if(cls)e.className=cls;
@@ -13,7 +13,8 @@
   function button(label,fn,css='quiet-action'){
     const e=make('button',css,label);e.type='button';e.addEventListener('click',fn);return e;
   }
-  function announce(message){if($('status'))$('status').textContent=message;}
+  let announceTimer=0;
+  function announce(message){const s=$('status');if(!s)return;s.textContent=message;clearTimeout(announceTimer);announceTimer=setTimeout(()=>{if(s.textContent===message)s.textContent='';},5000);}
   const label=id=>feelings.catalog.get(id)?.label || '';
   function art(id){
     const e=make('span','stamp-art');e.setAttribute('aria-hidden','true');
@@ -28,7 +29,7 @@
   const dateLabel=(v,full=false)=>new Intl.DateTimeFormat('ko-KR',full?{year:'numeric',month:'long',day:'numeric',weekday:'long'}:{month:'long',day:'numeric',weekday:'short'}).format(new Date(v));
   function title(entry){
     if(entry.title)return entry.title;
-    const first=sentences(entry.text||'')[0]||'이 마음만 남겼어요';
+    const first=sentences(entry.text||'')[0]||'감정만 남겼어요';
     return first.length>35?first.slice(0,34)+'…':first;
   }
   function records(){
@@ -46,12 +47,18 @@
     try{localStorage.setItem(entryPrefix+entry.id,JSON.stringify(entry));return true;}
     catch{announce('이 브라우저에 저장할 수 없어요. 입력한 내용은 이 창에 남아 있어요.');return false;}
   }
-  function storeDraft(){try{sessionStorage.setItem(draftKey, JSON.stringify({selected,text:$('original').value,editId,open:!$('compose').hidden}));}catch{}}
+  // The unsaved diary lives in localStorage so closing the app or tab does not lose it.
+  function storeDraft(){grow();try{localStorage.setItem(draftKey, JSON.stringify({selected,text:$('original').value,editId,open:!$('compose').hidden,asked,day}));}catch{}}
   function clearDraft(){
-    selected=[];editId='';usedVoice=false;$('original').value='';$('compose').hidden=true;
+    selected=[];editId='';usedVoice=false;asked=null;day='';renderAsk();syncLabel();syncDay();$('original').value='';$('compose').hidden=true;
     $('home').dataset.composing='false';displayMic('idle');voiceStatus('');
-    try{sessionStorage.removeItem(draftKey);}catch{}
+    try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);}catch{}
     syncSelection();
+  }
+  // The diary box grows with the text instead of scrolling inside four lines.
+  function grow(){
+    const field=$('original');if(!field||$('compose').hidden)return;
+    field.style.height='auto';field.style.height=Math.max(112,field.scrollHeight+2)+'px';
   }
   function changeView(id){
     if(recording)requestStop();
@@ -76,9 +83,12 @@
   function syncSelection(){
     for(const el of document.querySelectorAll('#quick [data-feeling], #allMoods [data-feeling]'))el.setAttribute('aria-pressed',String(selected.includes(el.dataset.feeling)));
     const names=selected.map(label);
-    $('selectedText').textContent=names.length?names.join(' · '):'함께 느낀 마음을 세 가지까지 골라요.';
+    const writing=$('home').dataset.composing==='true';
+    $('selectedText').textContent=names.length?names.join(' · '):(writing?'고른 감정이 없어요. 아래 버튼으로 골라도 되고, 일기만 남겨도 돼요.':'함께 느낀 감정을 세 가지까지 골라요.');
+    $('selectedText').classList.toggle('picked',names.length>0);
+    if($('moodEdit'))$('moodEdit').textContent=names.length?'고른 감정 바꾸기':'감정 고르기';
     $('moodSave').disabled=!selected.length;
-    if($('pickerStatus'))$('pickerStatus').textContent=names.length?'선택한 마음 '+names.length+'개 · '+names.join(' · '):'';
+    if($('pickerStatus'))$('pickerStatus').textContent=names.length?'선택한 감정 '+names.length+'개 · '+names.join(' · '):'';
     if($('selectedCharacters'))$('selectedCharacters').replaceChildren(moodRow(selected));
   }
   function drawPicker(){
@@ -88,7 +98,7 @@
       if(query && !(f.label+' '+f.group.name+' '+f.group.words).toLowerCase().includes(query))continue;
       all.append(chip(id));
     }
-    if(!all.childElementCount)all.append(make('p','empty-message','찾는 마음이 없어요. 다른 단어나 다른 감정 묶음으로 찾아보세요.'));
+    if(!all.childElementCount)all.append(make('p','empty-message','찾는 감정이 없어요. 다른 단어나 다른 감정 묶음으로 찾아보세요.'));
     for(const b of $('groups').children)b.setAttribute('aria-pressed',String(b.dataset.group===activeGroup));
   }
   function openPicker(){
@@ -105,6 +115,39 @@
     control.setAttribute('aria-label',label);
     control.disabled=state==='stopping';
     if($('voiceTime') && state!=='listening')$('voiceTime').textContent='';
+    const more=$('askVoice');
+    if(more)(more.querySelector('[data-ask-label]')||more).textContent={idle:'말로 이어 쓰기',starting:'마이크 연결 중',listening:'말하기 멈추기',stopping:'마지막 말 정리 중'}[state];
+  }
+  /* The question shows up on the writing screen itself: the writer keeps writing (or speaking)
+     in the same diary box, so there is no separate answer box and no change of screen. */
+  function renderAsk(){
+    const box=$('askArea');if(!box)return;
+    box.replaceChildren();box.hidden=!asked;
+    $('askQuestion').hidden=Boolean(asked);
+    if(!asked)return;
+    box.append(make('h2','section-heading','일기에 대한 질문'));
+    const more=button('',()=>{if(!recording)caretToEnd(false);startVoice();},'pill');more.id='askVoice';
+    const mic=$('speak').querySelector('.mic-shape'),name=make('span','','말로 이어 쓰기');name.dataset.askLabel='';
+    if(mic)more.append(mic.cloneNode(true));more.append(name);
+    // Writing on is just typing in the same diary box; this button only puts the cursor there.
+    const type=button('글로 이어 쓰기',async()=>{if(recording)await requestStop();caretToEnd(false);$('original').focus();},'pill');type.id='askType';
+    const row=make('div','ask-actions');row.append(more,type);
+    box.append(make('p','reflection-question',asked.question),row);
+  }
+  function caretToEnd(gap){
+    const field=$('original');
+    if(gap && field.value.trim())field.value=field.value.replace(/\s*$/,'')+'\n\n';
+    const end=field.value.length;field.setSelectionRange(end,end);
+  }
+  async function askQuestion(){
+    if(recording)await requestStop();
+    const text=$('original').value.trim();
+    if(!text){announce('일기를 한 줄이라도 먼저 적어 주세요.');$('original').focus();return;}
+    const reply=MalloReflect.read(text,selected.map(label));
+    asked={question:reply.question};
+    renderAsk();storeDraft();
+    caretToEnd(true);$('original').focus({preventScroll:true});
+    $('askArea').scrollIntoView({block:'nearest'});
   }
   function endSession(session,message){
     if(recording!==session)return;
@@ -168,8 +211,25 @@
     engine.onend=()=>endSession(session,'말한 내용을 읽고 고치거나 이어 말할 수 있어요.');
     try{engine.start();}catch{endSession(session,'마이크를 시작하지 못했어요. 다시 누르거나 글로 남겨주세요.');}
   }
+  function syncLabel(){
+    const box=document.querySelector('label[for=original]');
+    if(box)box.textContent=editId&&get(editId)?.text?'고치는 중인 일기':'내가 쓴 일기';
+  }
+  /* A diary belongs to the day it is about, which may be earlier than the day it is written.
+     day is '' for today; diaryDate on the entry is what the 일기장 calendar reads. */
+  const dayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const validKey=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&dayKey(new Date(k+'T12:00:00'))===k;
+  const entryDay=e=>validKey(e.diaryDate)?e.diaryDate:dayKey(new Date(e.created));
+  const dayTime=e=>validKey(e.diaryDate)?new Date(e.diaryDate+'T12:00:00').getTime():e.created;
+  function syncDay(){
+    const input=$('diaryDay');if(!input)return;
+    const today=dayKey(new Date());
+    if(day && (!validKey(day)||day>=today))day='';
+    input.max=today;input.value=day||today;
+  }
   function compose(voice=false){
-    $('compose').hidden=false;$('home').dataset.composing='true';storeDraft();
+    syncLabel();syncDay();
+    $('compose').hidden=false;$('home').dataset.composing='true';syncSelection();storeDraft();grow();
     // Start the microphone in the original tap handler to preserve user activation.
     if(voice){startVoice();$('speak').scrollIntoView({block:'nearest'});}
     else {if(recording)void requestStop().then(()=>$('original').focus());else $('original').focus();}
@@ -182,45 +242,86 @@
     try{
     await requestStop();
     if($('home').hidden)return;
-    if(onlyMood && !selected.length){announce('마음 우표 하나를 골라주세요.');return;}
+    if(onlyMood && !selected.length){announce('감정을 하나 골라주세요.');return;}
     const content=$('original').value.trim();
-    if(!onlyMood && !content){announce('남길 말을 한 줄 적어주세요.');$('original').focus();return;}
-    if(onlyMood && content && !confirm('쓰던 한 장면도 함께 저장할까요? 취소하면 쓰던 화면에 머물러요.'))return;
+    if(!onlyMood && !content){announce('일기를 한 줄이라도 적어주세요.');$('original').focus();return;}
+    if(onlyMood && content && !confirm('쓰던 일기도 함께 저장할까요? 취소하면 쓰던 화면에 머물러요.'))return;
     const old=editId?get(editId):null;
-    if(editId && !old){announce('이 기록을 찾을 수 없어요.');return;}
+    if(editId && !old){announce('이 일기를 찾을 수 없어요.');return;}
     const now=Date.now(),text=content||old?.text||'';
-    const moodIds=[...selected], response=text?MalloReflect.read(text,moodIds.map(label)):null;
-    const e={...old,id:old?.id || (crypto.randomUUID?.()||now.toString(36)+Math.random().toString(36).slice(2)),created:old?.created||now,moods:moodIds,text,question:response?.question||'',empathy:response?.insight||'',responseSource:'local',answer:old?.answer||'',star:old?.star||'',revisit:old?.revisit||''};
+    const today=dayKey(new Date()),diaryDate=validKey(day)&&day<today?day:today;
+    const moodIds=[...selected], response=text?MalloReflect.read(text,moodIds.map(label)):null, question=asked?.question||response?.question||'';
+    const e={...old,id:old?.id || (crypto.randomUUID?.()||now.toString(36)+Math.random().toString(36).slice(2)),created:old?.created||now,moods:moodIds,text,diaryDate,question,empathy:response?.insight||'',responseSource:'local',answer:'',star:old?.star||'',revisit:old?.revisit||''};
     if(!persist(e))return;
-    clearDraft();showSaved(e,true);
+    clearDraft();showSaved(e,true,Boolean(old?.text));
     }finally{saving=false;}
   }
   function dateP(v){return make('p','entry-date',dateLabel(v,true));}
+  // A sentence ends at . ! ? followed by a space or line end, so "3.5km" stays whole.
+  const sentenceBreak=/((?<=[.!?。！？])[ \t]+|\n+)/u;
   function sentences(value){
-    const parts=value.match(/[^.!?。！？\n]+[.!?。！？]*|[^\n]+$/gu)||[value];
-    return [...new Set(parts.map(l=>l.trim()).filter(Boolean))];
+    return [...new Set(String(value).split(sentenceBreak).map(l=>l.trim()).filter(l=>l&&!sentenceBreak.test(l)))];
   }
   function anchor(e){
     const lines=sentences(e.text),topic=MalloReflect.read(e.text,e.moods.map(label)).topic;
     return lines.find(s=>MalloReflect.read(s,[]).topic===topic)||lines[0]||e.text;
   }
-  function appendStarControl(parent,e){
-    const detail=make('details','star-control'),summary=make('summary','quiet-action',e.star?'★ 간직한 한 줄 바꾸기':'☆ 간직할 한 줄 고르기');detail.append(summary);
-    for(const sentence of sentences(e.text)){
-      const b=button(sentence,()=>{
-        const current=get(e.id);if(!current)return;
-        const updated={...current,star:sentence};if(!persist(updated))return;
-        announce('다시 만날 한 줄에 간직했어요.');showSaved(updated,false);
-      },'sentence-choice');
-      b.setAttribute('aria-pressed',String(e.star===sentence));detail.append(b);
-    }
-    if(e.star)detail.append(button('별표 해제',()=>{const item=get(e.id);if(item && persist({...item,star:''}))showSaved(get(e.id),false);}));
-    parent.append(detail);
-    if(e.star)parent.append(make('blockquote','starred-note','★ '+e.star));
+  // Notes save themselves while typing; no separate save button to find or forget.
+  function autosave(field,id,status,extra=()=>({})){
+    let timer=0;
+    const commit=()=>{
+      clearTimeout(timer);
+      const current=get(id);if(!current)return;
+      const value=field.value.trim();
+      if(value===(current[field.dataset.key]||'')){if(status.textContent==='쓰는 중…')status.textContent='';return;}
+      if(persist({...current,[field.dataset.key]:value,...(value?extra():{})}))status.textContent=value?'저장됐어요':'지웠어요';
+    };
+    field.addEventListener('input',()=>{status.textContent='쓰는 중…';clearTimeout(timer);timer=setTimeout(commit,700);});
+    field.addEventListener('blur',commit);
   }
-  function addWriting(e){
-    if($('original').value.trim() && !confirm('쓰고 있던 메모를 닫고 이 기록에 이어 쓸까요?'))return;
-    editId=e.id;selected=[...e.moods];$('original').value=e.text;openHome();compose();
+  function noteField(cls,key,value,label,placeholder){
+    const field=make('textarea',cls);field.rows=2;field.maxLength=3000;field.dataset.key=key;field.value=value||'';
+    field.setAttribute('aria-label',label);field.placeholder=placeholder;
+    const status=make('span','entry-meta note-status');status.setAttribute('aria-live','polite');
+    return [field,status];
+  }
+  /* Asks right under the button instead of a browser confirm() box: some browsers and app
+     views never show those boxes and silently answer "cancel". */
+  function confirmHere(anchor,message,yes,no,onYes){
+    document.querySelector('.inline-confirm')?.remove();
+    const box=make('div','inline-confirm');box.setAttribute('role','group');box.setAttribute('aria-label',message);
+    const row=make('div','confirm-actions'),y=button(yes,()=>{box.remove();onYes();},'pill confirm-yes'),n=button(no,()=>{box.remove();},'pill');
+    row.append(y,n);box.append(make('p','',message),row);anchor.after(box);y.focus({preventScroll:true});
+    box.scrollIntoView({block:'nearest'});
+  }
+  function removeEntry(e,anchor){
+    confirmHere(anchor,'이 일기를 지울까요? 지운 일기는 되살릴 수 없어요.','지우기','그대로 두기',()=>{
+      try{localStorage.removeItem(entryPrefix+e.id);}catch{announce('일기를 지우지 못했어요.');return;}
+      if(editId===e.id)clearDraft();
+      openArchive(true);announce('일기를 지웠어요.');
+    });
+  }
+  async function cancelWrite(){
+    if(recording)await requestStop();
+    const old=editId?get(editId):null,text=$('original').value.trim();
+    const changed=old?text!==(old.text+(old.answer?'\n\n'+old.answer:'')).trim():Boolean(text);
+    const leave=()=>{
+      const keep=old?[]:[...selected];
+      clearDraft();
+      if(old){showSaved(old);return;}
+      selected=keep;syncSelection();openHome();
+    };
+    if(!changed){leave();return;}
+    confirmHere($('writeCancel'),old?'고친 내용을 버리고 나갈까요?':'쓰던 일기를 지우고 나갈까요?',old?'버리고 나가기':'지우고 나가기','계속 쓰기',leave);
+  }
+  function addWriting(e,anchor){
+    if($('original').value.trim() && anchor){
+      confirmHere(anchor,'쓰고 있던 일기를 닫고 이 일기를 고칠까요?','고치기','그대로 두기',()=>{$('original').value='';addWriting(e);});
+      return;
+    }
+    // An answer from the older separate box joins the diary text, so it is written in one place.
+    editId=e.id;selected=[...e.moods];$('original').value=e.text+(e.answer?'\n\n'+e.answer:'');
+    asked=null;day=entryDay(e)<dayKey(new Date())?entryDay(e):'';renderAsk();openHome();compose();caretToEnd(false);
   }
   function bridgeOrigin(){
     if(location.protocol==='chrome-extension:' && location.hostname==='ohmapcblmcjgfpabopohmffojlooljig')return 'http://127.0.0.1:47821';
@@ -261,61 +362,54 @@
     });
     card.append(action,info);
   }
-  function showSaved(e,isNew=false){
+  // isNew: the screen right after saving (new or edited). Rereading from 일기장 is the only
+  // place for 다시 읽고 든 생각; the writing question shows only after saving a new diary.
+  function showSaved(e,isNew=false,edited=false){
     if(!e)return;
     changeView('saved');activeEntry=e.id;
     const panel=$('savedBody');panel.replaceChildren();
-    if(!isNew)panel.append(button('‹ 마음 서랍',openArchive,'back-action quiet-action'));
-    panel.append(dateP(e.created),make('h1','view-title',isNew?'오늘의 마음을 남겼어요':title(e)),moodRow(e.moods));
+    if(!isNew)panel.append(button('‹ 일기장',openArchive,'back-action quiet-action'));
+    panel.append(dateP(dayTime(e)),make('h1','view-title',edited?'일기를 고쳤어요':isNew?(entryDay(e)===dayKey(new Date())?'오늘의 ':'')+(e.text?'일기를 남겼어요':'감정을 남겼어요'):title(e)),moodRow(e.moods));
     if(e.text){
       const original=make('section','saved-reflection');
-      original.append(make('h2','section-heading',isNew?'내가 쓴 일기':'그날의 내 말'),make('p','entry-text saved-quote',e.text));
-      appendStarControl(original,e);panel.append(original);
+      original.append(make('h2','section-heading','내가 쓴 일기'),make('p','entry-text saved-quote',e.text));
+      const tools=make('div','entry-tools');
+      tools.append(button('일기 고치기',()=>addWriting(e,tools),'pill'),button('일기 지우기',()=>removeEntry(e,tools),'quiet-action'));
+      original.append(tools);
+      panel.append(original);
+      // Answers written in the older separate box belong to the diary itself.
+      if(e.answer)original.querySelector('.saved-quote').after(make('p','entry-text saved-quote',e.answer));
       const reply=MalloReflect.read(e.text,e.moods.map(label));
-      const q=make('section','question-area');
-      q.append(make('h2','section-heading','AI의 답장'),make('span','entry-meta',e.responseSource==='claude'?'Claude Code의 질문':'기기에서 일기의 표현과 감정을 읽고 고른 답장'),
-        make('p','empathy-message',e.empathy||reply.insight),make('p','reflection-question',e.question||reply.question));
-      const answer=make('details','answer-area'),summary=make('summary','quiet-action',e.answer?'내가 남긴 생각':'내 생각 남기기');
-      answer.append(summary);
-      const note=make('textarea','answer-text');note.maxLength=3000;note.rows=3;note.setAttribute('aria-label','회고 질문에 답하기');note.value=e.answer||'';
-      answer.append(note,button('내 생각 저장하기',()=>{
-        const current=get(e.id), value=note.value.trim();
-        if(!value){note.focus();announce('남길 생각을 한 줄 써주세요.');return;}
-        if(current&&persist({...current,answer:value})){
-          showSaved(get(e.id),false);announce('이 일기에 생각을 함께 남겼어요.');
-        }
-      },'primary-action'));
-      q.append(answer);
-      if(e.answer)q.append(make('p','entry-text my-answer',e.answer));
-      appendCloudChoice(q,e);panel.append(q);
+      // The question is a prompt for writing, so it shows right after saving, not when rereading
+      // an old diary.
+      if(isNew&&!edited){
+        const q=make('section','question-area');
+        const fromClaude=e.responseSource==='claude';
+        q.append(make('h2','section-heading',fromClaude?'Claude의 질문':'일기에 대한 질문'),...(fromClaude?[make('span','entry-meta','Claude Code가 쓴 질문')]:[]));
+        q.append(make('p','reflection-question',e.question||reply.question));
+        appendCloudChoice(q,e);panel.append(q);
+      }
     }else{
-      panel.append(make('p','mood-only-note','오늘은 이 마음만으로도 충분해요.'),button('이 일기에 글 덧붙이기',()=>addWriting(e)));
+      panel.append(make('p','mood-only-note','오늘은 감정만 남겨도 충분해요.'),button('이 감정에 일기 쓰기',ev=>addWriting(e,ev.currentTarget)));
     }
-    if(e.revisit){
+    if(!isNew && e.text){
       const revisit=make('section','recall-card');
-      revisit.append(make('h2','section-heading','다시 읽은 날의 생각'));
+      revisit.append(make('h2','section-heading','다시 읽고 든 생각'));
       if(e.revisited)revisit.append(dateP(e.revisited));
-      revisit.append(make('p','entry-text',e.revisit));panel.append(revisit);
-    }else if(!isNew){
-      const later=make('details','revisit-entry');later.append(make('summary','quiet-action','지금의 생각 덧붙이기'),recallCard(e));panel.append(later);
+      const [note,status]=noteField('return-note','revisit',e.revisit,'다시 읽고 든 생각','지금 다시 읽으니 어떤가요? 쓰는 대로 저장돼요.');
+      autosave(note,e.id,status,()=>({revisited:Date.now()}));
+      revisit.append(note,status);panel.append(revisit);
     }
-    const actions=make('div','entry-actions');actions.append(button('오늘은 여기까지',openHome,'primary-action'),button('마음 서랍 보기',openArchive));panel.append(actions);
+    const actions=make('div','entry-actions');actions.append(button('오늘은 여기까지',openHome,'primary-action'),button('일기장 보기',()=>openArchive(true)));panel.append(actions);
     panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});
   }
   function stampDateDay(date){const d=new Date(date);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;}
-  function recallCard(e){
-    const card=make('section','recall-card');
-    card.append(make('p','entry-date',dateLabel(e.created)+(e.star?'에 간직한 한 줄':'의 기록')));
-    if(e.star||e.text)card.append(make('blockquote','saved-quote',e.star||title(e)));
-    card.append(make('h3','section-heading','지금 다시 읽으니 어떤가요?'));
-    const a=make('textarea','return-note');a.rows=2;a.maxLength=3000;a.value=e.revisit||'';a.setAttribute('aria-label','지금의 내 생각');card.append(a);
-    card.append(button('지금의 생각 남기기',()=>{const current=get(e.id);if(!a.value.trim()){a.focus();return;}if(current && persist({...current,revisit:a.value.trim(),revisited:Date.now()}))showSaved(get(e.id),false);},'primary-action'));
-    return card;
-  }
-  function renderReturn(){const slot=$('returnLine');slot.replaceChildren();const e=records().find(x=>x.star && !x.revisit && stampDateDay(Date.now())-stampDateDay(x.created)>=3);slot.hidden=!e;if(e)slot.append(recallCard(e));}
-  function openArchive(){
+  // Old diaries are found in 일기장 (한 달 전 오늘 · 작년 오늘), not pushed onto the home screen.
+  function renderReturn(){const slot=$('returnLine');if(slot){slot.replaceChildren();slot.hidden=true;}}
+  // fresh: opened from a menu, so start at the calendar; the ‹ back link keeps a search open.
+  function openArchive(fresh=false){
     storeDraft();changeView('archive');
-    globalThis.MalloArchive.open();
+    globalThis.MalloArchive.open(fresh===true);
   }
   globalThis.MalloJournal=Object.freeze({records,get,title,openEntry:id=>showSaved(get(id)),openHome,moodRow,dateLabel});
   $('today').textContent=dateLabel(Date.now(),true);$('quick').replaceChildren(...six.map(chip));
@@ -325,10 +419,16 @@
   $('more').onclick=openPicker;
   $('find').oninput=()=>{activeGroup='';drawPicker();};
   $('pickClose').onclick=()=> $('picker').close();$('pickDone').onclick=()=> $('picker').close();
-  $('navHome').onclick=openHome;$('navArchive').onclick=openArchive;
+  $('navHome').onclick=openHome;$('navArchive').onclick=()=>openArchive(true);
   $('moodSave').onclick=()=>save(true);$('writeSave').onclick=()=>save(false);
   if($('brand'))$('brand').onclick=e=>{e.preventDefault();openHome();};
-  $('speak').onclick=()=>compose(true);$('type').onclick=()=>compose(false);
+  $('speak').onclick=()=>compose(true);$('type').onclick=()=>compose(false);$('askQuestion').onclick=askQuestion;$('writeCancel').onclick=cancelWrite;
+  $('diaryDay').addEventListener('change',()=>{
+    const v=$('diaryDay').value,today=dayKey(new Date());
+    if(v && v>today){announce('오늘 이후 날짜의 일기는 쓸 수 없어요.');syncDay();return;}
+    day=validKey(v)&&v<today?v:'';syncDay();storeDraft();
+  });
+  if($('moodEdit'))$('moodEdit').onclick=openPicker;
   $('original').addEventListener('input',storeDraft);
   window.addEventListener('pagehide',()=>{storeDraft();if(recording)requestStop();});
   window.addEventListener('storage',event=>{
@@ -337,12 +437,15 @@
     else if(!$('home').hidden)renderReturn();
   });
   try{
-    const draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+    const draft=JSON.parse(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)||'null');
     if(draft){
       selected=feelings.normalize(draft.selected);editId=(draft.editId && get(draft.editId))?draft.editId:'';
       $('original').value=String(draft.text||'').slice(0,8000);$('compose').hidden=!draft.open;
+      const q=draft.asked;
+      if(q && typeof q.question==='string' && q.question)asked={question:q.question.slice(0,500)};
+      day=validKey(draft.day)?draft.day:'';
     }
   }catch{}
   $('home').dataset.composing=String(!$('compose').hidden);
-  displayMic('idle');syncSelection();renderReturn();
+  displayMic('idle');syncSelection();renderReturn();renderAsk();syncLabel();syncDay();grow();
 })();

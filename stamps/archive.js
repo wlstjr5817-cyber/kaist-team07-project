@@ -14,7 +14,7 @@
   const monthStart = date => new Date(date.getFullYear(), date.getMonth(), 1, 12);
   let month = monthStart(today()), selectedDay = dateKey(today()), mode = 'calendar';
   let searching = false, query = '', mood = '', period = 'all', lastFocus = '';
-  let entries = [], byDay = new Map(), legacyEntries = [], legacyLoad = null;
+  let entries = [], byDay = new Map();
   const prefix = 'mallo.design.stamps.v1.entry.';
 
   function el(tag, cls, text) {
@@ -75,7 +75,7 @@
     highlight(heading, title, term);
     copy.append(heading);
     if (term) {
-      const match = [entry.text, entry.answer, entry.revisit, entry.star].find(value =>
+      const match = [entry.text, entry.answer, entry.revisit].find(value =>
         typeof value === 'string' && value.toLocaleLowerCase('ko').includes(term.toLocaleLowerCase('ko')));
       if (match && match.trim() !== title) {
         const at = match.toLocaleLowerCase('ko').indexOf(term.toLocaleLowerCase('ko'));
@@ -101,11 +101,36 @@
     const header = el('div', 'archive-period');
     const date = localDay(key);
     const text = (date.getFullYear() !== today().getFullYear() ? date.getFullYear() + '년 ' : '') + dailyFormat.format(date);
-    header.append(el('h2', '', text), el('span', '', '기록 ' + rows.length + '개'));
+    header.append(el('h2', '', text), el('span', '', '일기 ' + rows.length + '개'));
     section.append(header);
     for (const entry of rows) section.append(row(entry, term));
-    if (!rows.length) section.append(el('p', 'archive-empty', '이날 남긴 기록이 없어요.'));
+    if (!rows.length) section.append(el('p', 'archive-empty', '이날 쓴 일기가 없어요.'));
     return section;
+  }
+
+  // Same date one month and one year ago; 31st or Feb 29 fall back to the month's last day.
+  function sameDayBefore(months) {
+    const now = today(), first = new Date(now.getFullYear(), now.getMonth() - months, 1, 12);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0, 12).getDate();
+    return dateKey(new Date(first.getFullYear(), first.getMonth(), Math.min(now.getDate(), last), 12));
+  }
+  // Always-visible shortcuts: jump the calendar to the same day a month and a year ago,
+  // whether or not a diary was written then.
+  function lookBack() {
+    const box = el('div', 'archive-lookback');
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', '지난 오늘로 가기');
+    for (const [name, key] of [['한 달 전 오늘', sameDayBefore(1)], ['1년 전 오늘', sameDayBefore(12)]]) {
+      const date = localDay(key), count = byDay.get(key)?.length || 0;
+      const when = (date.getFullYear() !== today().getFullYear() ? date.getFullYear() + '년 ' : '') + (date.getMonth() + 1) + '월 ' + date.getDate() + '일';
+      const jump = action('', 'archive-jump', () => {
+        mode = 'calendar'; month = monthStart(date); selectedDay = key;
+        render(); focusId('archive-day-' + key);
+      });
+      jump.setAttribute('aria-pressed', String(selectedDay === key));
+      jump.append(el('span', 'archive-jump-name', name), el('span', 'archive-jump-sub', when + (count ? ' · 일기 ' + count + '개' : ' · 일기 없음')));
+      box.append(jump);
+    }
+    return box;
   }
 
   function groupEntries(items) {
@@ -163,7 +188,7 @@
       button.id = 'archive-day-' + key;
       button.dataset.day = key;
       button.setAttribute('aria-pressed', String(key === selectedDay));
-      button.setAttribute('aria-label', dailyFormat.format(date) + ', 기록 ' + records.length + '개');
+      button.setAttribute('aria-label', dailyFormat.format(date) + ', 일기 ' + records.length + '개');
       if (key === todayKey) button.setAttribute('aria-current', 'date');
       button.append(el('span', 'archive-num', String(day)));
       const colors = [...new Set(records.flatMap(entry => entry.moods))].slice(0, 2);
@@ -175,29 +200,30 @@
   }
 
   function standardView(root) {
-    root.append(el('h1', 'view-title archive-title', '마음 서랍'));
+    root.append(el('h1', 'view-title archive-title', '일기장'));
     const bar = el('div', 'archive-toolbar');
-    const search = action('기록 찾기', 'archive-search-open', () => {
+    const search = action('일기 찾기', 'archive-search-open', () => {
       searching = true; render(); focusId('archiveQuery');
     });
     search.id = 'archiveSearchOpen';
     const tabs = el('div', 'archive-tabs');
-    tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', '서랍 보기');
+    tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', '일기장 보기 방식');
     for (const [value, label] of [['calendar', '달력'], ['list', '목록']]) {
       const tab = action(label, '', () => { mode = value; render(); focusId('archive-tab-' + value); });
       tab.id = 'archive-tab-' + value;
       tab.setAttribute('aria-pressed', String(mode === value)); tabs.append(tab);
     }
-    bar.append(search, tabs); root.append(bar, monthChooser());
+    bar.append(search, tabs); root.append(bar);
+    root.append(lookBack());
+    root.append(monthChooser());
     if (mode === 'calendar') {
       root.append(renderCalendar(), dayGroup(selectedDay, byDay.get(selectedDay) || []));
     } else {
       const key = dateKey(month).slice(0, 7);
       const days = [...byDay.keys()].filter(day => day.startsWith(key)).sort().reverse();
-      if (!days.length) root.append(el('p', 'archive-empty', '이달에 남긴 기록이 없어요.'));
+      if (!days.length) root.append(el('p', 'archive-empty', '이달에 쓴 일기가 없어요.'));
       for (const day of days) root.append(dayGroup(day, byDay.get(day)));
     }
-    showImport(root);
   }
 
   function filterSelect(id, label, values, selected, change) {
@@ -223,30 +249,57 @@
       if (period !== 'all' && (day < begin || day > end)) return false;
       if (mood && !entry.moods.includes(mood)) return false;
       if (!term) return true;
-      return [journal().title(entry), entry.text, entry.star, entry.answer, entry.revisit, ...(entry.moods.map(moodName))]
+      return [journal().title(entry), entry.text, entry.answer, entry.revisit, ...(entry.moods.map(moodName))]
         .some(value => typeof value === 'string' && value.toLocaleLowerCase('ko').includes(norm));
     });
     const total = el('p', 'archive-result-count', '검색 결과 ' + matches.length + '개');
     total.setAttribute('role', 'status'); target.replaceChildren(total);
     for (const [day, records] of groupEntries(matches)) target.append(dayGroup(day, records, term));
-    if (!matches.length) target.append(el('p', 'archive-empty', '찾은 기록이 없어요. 단어나 감정, 기간을 바꿔보세요.'));
+    if (!matches.length) target.append(el('p', 'archive-empty', '찾은 일기가 없어요. 단어나 감정, 기간을 바꿔보세요.'));
+  }
+
+  // Emotions actually used in diaries, most frequent first: tap one to gather its diaries.
+  function moodChips() {
+    const counts = new Map();
+    for (const entry of entries) for (const id of new Set(entry.moods)) {
+      if (window.MalloFeelings.catalog.has(id)) counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    if (mood && !counts.has(mood)) mood = '';
+    const box = el('div', 'archive-moods');
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', '감정별로 모아 보기');
+    box.append(el('p', 'archive-moods-title', '감정별로 모아 보기'));
+    const list = el('div', 'archive-mood-list');
+    const chips = [];
+    const chip = (id, name, count) => {
+      const button = action('', 'archive-mood', () => {
+        mood = mood === id ? '' : id;
+        for (const [other, node] of chips) node.setAttribute('aria-pressed', String(other === mood));
+        drawSearchResults();
+      });
+      button.setAttribute('aria-pressed', String(mood === id));
+      if (id) button.append(thumbs([id], 'archive-mood-face'));
+      button.append(el('span', 'archive-mood-name', name), el('span', 'archive-mood-count', String(count)));
+      chips.push([id, button]); list.append(button);
+    };
+    chip('', '모든 감정', entries.length);
+    for (const [id, count] of [...counts].sort((x, y) => y[1] - x[1])) chip(id, moodName(id), count);
+    box.append(list);
+    return box;
   }
 
   function searchView(root) {
     const heading = el('div', 'archive-search-head');
     const back = action('‹', 'archive-back', () => { searching = false; render(); focusId('archiveSearchOpen'); });
-    back.setAttribute('aria-label', '마음 서랍으로 돌아가기');
-    heading.append(back, el('h1', 'view-title', '기록 찾기'));
+    back.setAttribute('aria-label', '일기장으로 돌아가기');
+    heading.append(back, el('h1', 'view-title', '일기 찾기'));
     const input = el('input', 'archive-query');
     input.type = 'search'; input.id = 'archiveQuery'; input.placeholder = '제목이나 일기 내용 찾기';
-    input.autocomplete = 'off'; input.value = query; input.setAttribute('aria-label', '기록 검색어');
+    input.autocomplete = 'off'; input.value = query; input.setAttribute('aria-label', '일기 검색어');
     input.addEventListener('input', () => { query = input.value; drawSearchResults(); });
     const filters = el('div', 'archive-filters');
     filters.append(filterSelect('archivePeriod','검색 기간',[['all','모든 기간'],['week','최근 7일'],['month','최근 30일']], period, value => { period = value; }));
-    const choices = [['', '모든 감정'], ...[...window.MalloFeelings.catalog.values()].map(item => [item.id, item.label])];
-    filters.append(filterSelect('archiveMood','검색 감정',choices,mood,value => { mood = value; }));
     const results = el('div', 'archive-results'); results.id = 'archiveResults';
-    root.append(heading, input, filters, results);
+    root.append(heading, input, filters, moodChips(), results);
     drawSearchResults();
   }
 
@@ -264,67 +317,10 @@
     }
   }
 
-  function open() {
+  function open(fresh = false) {
+    if (fresh) { searching = false; query = ''; mood = ''; period = 'all'; }
     refresh();
     if (lastFocus) { focusId(lastFocus); lastFocus = ''; }
-    if (!legacyLoad) legacyLoad = readOlderJournal().then(items => {
-      legacyEntries = items;
-      if (legacyEntries.length && !$('archive')?.hidden && !searching) showImport($('archiveBody'));
-    }).catch(() => {});
-  }
-
-  // Older versions used IndexedDB. Open it read-only, without creating a database on fresh installs.
-  async function readOlderJournal() {
-    if (!window.indexedDB) return [];
-    if (typeof indexedDB.databases === 'function') {
-      const available = await indexedDB.databases();
-      if (!available.some(db => db.name === 'mallo-diary')) return [];
-    }
-    return new Promise(resolve => {
-      const req = indexedDB.open('mallo-diary');
-      req.onupgradeneeded = () => req.transaction.abort();
-      req.onerror = req.onblocked = () => resolve([]);
-      req.onsuccess = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains('entries')) { db.close(); resolve([]); return; }
-        const tx = db.transaction('entries','readonly'), read = tx.objectStore('entries').getAll();
-        read.onsuccess = () => resolve(read.result.filter(item =>
-          typeof item.id === 'string' && validDay(item.date) && typeof item.original === 'string' &&
-          (item.original.trim() || window.MalloFeelings.fromEntry(item).length)));
-        tx.oncomplete = () => db.close();
-        tx.onabort = tx.onerror = () => { db.close(); resolve([]); };
-      };
-    });
-  }
-
-  function showImport(root) {
-    if (!root) return;
-    $('archiveLegacyImport')?.remove();
-    const legacyId = item => 'legacy-v14-' + item.id;
-    const existing = new Set(entries.map(entry => entry.id));
-    const pending = legacyEntries.filter(item => !existing.has(legacyId(item)));
-    if (!pending.length) return;
-    const wrapper = el('section', 'archive-legacy'); wrapper.id = 'archiveLegacyImport';
-    const run = action('이전 일기 ' + pending.length + '개 가져오기', 'quiet-action', () => {
-      let count = 0, failed = false;
-      for (const item of pending) {
-        const id = legacyId(item), key = prefix + id;
-        try {
-          if (localStorage.getItem(key) !== null) continue;
-          const stamp = Number.isFinite(item.created) ? item.created : localDay(item.date).getTime();
-          const createdDate = new Date(stamp), day = localDay(item.date);
-          day.setHours(createdDate.getHours(), createdDate.getMinutes(), createdDate.getSeconds());
-          const entry = {id, diaryDate:item.date, created:day.getTime(), moods:window.MalloFeelings.fromEntry(item),
-            text:item.original, question:item.question || '', answer:item.answer || '', star:'', revisit:''};
-          localStorage.setItem(key, JSON.stringify(entry)); count++;
-        } catch { failed = true; break; }
-      }
-      refresh();
-      const status = $('status');
-      if (status) status.textContent = failed ? '저장 공간이 부족해요. 가져온 일기 ' + count + '개는 저장됐어요.' : '이전 일기 ' + count + '개를 가져왔어요.';
-    });
-    wrapper.append(run, el('p', 'archive-item-sub', '이 기기의 이전 일기에서 날짜·감정·원문·질문과 답을 복사해요.'));
-    root.append(wrapper);
   }
 
   window.MalloArchive = {open, refresh};

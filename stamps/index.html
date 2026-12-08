@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f2ebf8">
-  <meta name="description" content="오늘의 마음을 고르고, 말하거나 쓰고, 지난 나를 다시 만나는 말로일기.">
+  <meta name="description" content="오늘의 감정을 고르고, 말하거나 쓰고, 지난 나를 다시 만나는 말로일기.">
   <link rel="manifest" href="mobile.webmanifest">
   <link rel="icon" href="icons/icon-32.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="styles.css">
-  <title>말로일기 · 마음 서랍</title>
+  <title>말로일기 · 일기장</title>
 </head>
 <body>
   <a class="skip" href="#main">본문으로</a>
@@ -18,21 +18,26 @@
     <section id="home">
       <div class="choose">
         <h1>지금 마음은 어때요?</h1>
-        <div id="quick" role="group" aria-label="오늘의 마음"></div>
+        <div id="quick" role="group" aria-label="오늘의 감정"></div>
         <button class="pill" id="more" type="button">감정 42가지 보기 <span aria-hidden="true">↗</span></button>
       </div>
       <div id="selectedCharacters" aria-hidden="true"></div>
       <p id="selectedText" class="selection" aria-live="polite"></p>
+      <button id="moodEdit" class="pill" type="button">감정 고르기</button>
       <div class="write-actions">
-        <button id="moodSave" class="mood-action" type="button"><span aria-hidden="true">✓</span> 이 마음만 남기기</button>
+        <button id="moodSave" class="mood-action" type="button"><span aria-hidden="true">✓</span> 감정만 남기기</button>
         <button id="speak" type="button" class="speak primary-action"><svg class="mic-shape" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.25" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span class="stop-shape" aria-hidden="true">■</span><span data-mic-label>말로 일기 쓰기</span></button>
       </div>
       <section id="compose" aria-label="일기 작성" hidden>
         <div class="voice-bar"><span id="voiceStatus" role="status"></span> <span id="voiceTime"></span></div>
         <div class="wave" aria-hidden="true">╵╷┃╹│╿╹┃╷╹╷┃│╿┃╹╷┃</div>
+        <div class="diary-day"><label for="diaryDay">일기 날짜</label><input id="diaryDay" type="date" required></div>
         <label class="field-label" for="original">내가 쓴 일기</label>
         <textarea id="original" rows="4" maxlength="8000" placeholder="오늘 무슨 일이 있었나요? 기억나는 말이나 그때 든 생각부터 들려주세요."></textarea>
-        <button id="writeSave" type="button" class="mood-action">이 장면 저장하기</button>
+        <div id="askArea" class="ask-area" aria-live="polite" hidden></div>
+        <button id="askQuestion" type="button" class="pill">일기에 대한 질문 받기</button>
+        <button id="writeSave" type="button" class="mood-action">일기 저장하기</button>
+        <button id="writeCancel" type="button" class="quiet-action">쓰기 취소</button>
       </section>
       <button id="type" class="quiet-action" type="button">글로 쓰기</button>
       <div id="returnLine" hidden></div>
@@ -42,8 +47,8 @@
     <section id="saved" class="read-panel" hidden aria-label="저장한 일기"><div id="savedBody"></div></section>
     <p id="status" role="status" aria-live="polite"></p>
   </main>
-  <nav class="bottom-nav" aria-label="주 메뉴"><div><button id="navHome" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20l-5 1zM14 6l4 4"/></svg>마음 쓰기</button><button id="navArchive" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M3 9h18M9 12h6"/></svg>마음 서랍</button></div></nav>
-  <dialog id="picker" aria-labelledby="pickerTitle"><div class="picker-inner"><div class="picker-head"><h2 id="pickerTitle">감정 42가지</h2><button id="pickClose" type="button" aria-label="감정 선택 닫기">×</button></div><input id="find" type="search" aria-label="감정 이름 찾기" placeholder="감정 이름 찾기"><div id="groups" aria-label="감정 종류"></div><div id="allMoods"></div><div class="picker-foot"><p id="pickerStatus" aria-live="polite"></p><button id="pickDone" type="button" class="primary-action">이 마음으로 돌아가기</button></div></div></dialog>
+  <nav class="bottom-nav" aria-label="주 메뉴"><div><button id="navHome" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20l-5 1zM14 6l4 4"/></svg>일기 쓰기</button><button id="navArchive" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M3 9h18M9 12h6"/></svg>일기장</button></div></nav>
+  <dialog id="picker" aria-labelledby="pickerTitle"><div class="picker-inner"><div class="picker-head"><h2 id="pickerTitle">감정 42가지</h2><button id="pickClose" type="button" aria-label="감정 선택 닫기">×</button></div><input id="find" type="search" aria-label="감정 이름 찾기" placeholder="감정 이름 찾기"><div id="groups" aria-label="감정 종류"></div><div id="allMoods"></div><div class="picker-foot"><p id="pickerStatus" aria-live="polite"></p><button id="pickDone" type="button" class="primary-action">이 감정으로 돌아가기</button></div></div></dialog>
   <script src="feelings.js"></script>
   <script src="stamps.js"></script>
   <script src="reflect.js"></script>
