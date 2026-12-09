@@ -269,7 +269,16 @@
     if(voice){startVoice();$('speak').scrollIntoView({block:'nearest'});}
     else {if(recording)void requestStop().then(()=>$('original').focus());else $('original').focus();}
   }
-  function openHome(){changeView('home');renderReturn();syncSelection();}
+  // Each screen change adds a browser history step, so the phone's back button returns to the
+  // previous screen instead of leaving the app. restoring: the change came from that back button.
+  let restoring=false;
+  function remember(state){
+    if(restoring)return;
+    const cur=history.state||{};
+    if(cur.view===state.view&&(cur.entry||'')===(state.entry||'')&&!!cur.search===!!state.search)return;
+    try{history.pushState(state,'');}catch{}
+  }
+  function openHome(){changeView('home');remember({view:'home'});renderReturn();syncSelection();}
   let saving=false;
   async function save(onlyMood){
     if(saving)return;
@@ -396,9 +405,10 @@
   // place for 다시 읽고 든 생각; the writing question shows only after saving a new diary.
   function showSaved(e,isNew=false,edited=false){
     if(!e)return;
-    changeView('saved');activeEntry=e.id;
+    const from=history.state?.view||'';
+    changeView('saved');activeEntry=e.id;remember({view:'saved',entry:e.id,from});
     const panel=$('savedBody');panel.replaceChildren();
-    if(!isNew)panel.append(button('‹ 일기장',openArchive,'back-action quiet-action'));
+    if(!isNew)panel.append(button('‹ 일기장',()=>{if(history.state?.view==='saved'&&history.state.from==='archive')history.back();else openArchive();},'back-action quiet-action'));
     panel.append(dateP(dayTime(e)),make('h1','view-title',edited?'일기를 고쳤어요':isNew?(entryDay(e)===dayKey(new Date())?'오늘의 ':'')+(e.text?'일기를 남겼어요':'감정을 남겼어요'):title(e)),moodRow(e.moods));
     if(e.text){
       const original=make('section','saved-reflection');
@@ -437,7 +447,7 @@
   function renderReturn(){const slot=$('returnLine');if(slot){slot.replaceChildren();slot.hidden=true;}}
   // fresh: opened from a menu, so start at the calendar; the ‹ back link keeps a search open.
   function openArchive(fresh=false){
-    storeDraft();changeView('archive');
+    storeDraft();changeView('archive');remember({view:'archive'});
     globalThis.MalloArchive.open(fresh===true);
   }
   globalThis.MalloJournal=Object.freeze({records,get,title,openEntry:id=>showSaved(get(id)),openHome,moodRow,dateLabel});
@@ -459,6 +469,21 @@
   });
   if($('moodEdit'))$('moodEdit').onclick=openPicker;
   $('original').addEventListener('input',storeDraft);
+  window.addEventListener('popstate',event=>{
+    const state=event.state||{view:'home'};
+    restoring=true;
+    try{
+      if($('picker').open)$('picker').close();
+      const entry=state.view==='saved'?get(state.entry):null;
+      if(entry)showSaved(entry);
+      else if(state.view==='archive'||state.view==='saved'){
+        // A diary deleted since then: show 일기장 in its place.
+        storeDraft();changeView('archive');globalThis.MalloArchive.open(false,!!state.search);
+        if(state.view==='saved')history.replaceState({view:'archive'},'');
+      }
+      else openHome();
+    }finally{restoring=false;}
+  });
   window.addEventListener('pagehide',()=>{storeDraft();if(recording)requestStop();});
   window.addEventListener('storage',event=>{
     if(event.key && !event.key.startsWith(entryPrefix))return;
@@ -476,5 +501,6 @@
     }
   }catch{}
   $('home').dataset.composing=String(!$('compose').hidden);
+  try{history.replaceState({view:'home'},'');}catch{}
   displayMic('idle');syncSelection();renderReturn();renderAsk();syncLabel();syncDay();grow();
 })();

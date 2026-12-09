@@ -191,7 +191,7 @@
       button.setAttribute('aria-label', dailyFormat.format(date) + ', 일기 ' + records.length + '개');
       if (key === todayKey) button.setAttribute('aria-current', 'date');
       button.append(el('span', 'archive-num', String(day)));
-      const colors = [...new Set(records.flatMap(entry => entry.moods))].slice(0, 2);
+      const colors = [...new Set(records.flatMap(entry => entry.moods))].slice(0, 3);
       if (colors.length) button.append(thumbs(colors, 'archive-dots'));
       else if (records.length) button.append(el('span', 'archive-dots', '•'));
       grid.append(button);
@@ -203,7 +203,9 @@
     root.append(el('h1', 'view-title archive-title', '일기장'));
     const bar = el('div', 'archive-toolbar');
     const search = action('일기 찾기', 'archive-search-open', () => {
-      searching = true; render(); focusId('archiveQuery');
+      searching = true;
+      try { history.pushState({view: 'archive', search: true}, ''); } catch {}
+      render(); focusId('archiveQuery');
     });
     search.id = 'archiveSearchOpen';
     const tabs = el('div', 'archive-tabs');
@@ -289,7 +291,10 @@
 
   function searchView(root) {
     const heading = el('div', 'archive-search-head');
-    const back = action('‹', 'archive-back', () => { searching = false; render(); focusId('archiveSearchOpen'); });
+    const back = action('‹', 'archive-back', () => {
+      if (history.state?.search) { history.back(); return; }
+      searching = false; render(); focusId('archiveSearchOpen');
+    });
     back.setAttribute('aria-label', '일기장으로 돌아가기');
     heading.append(back, el('h1', 'view-title', '일기 찾기'));
     const input = el('input', 'archive-query');
@@ -317,9 +322,12 @@
     }
   }
 
-  function open(fresh = false) {
+  // search: set when the browser back/forward button returns to 일기 찾기 or leaves it.
+  function open(fresh = false, search) {
     if (fresh) { searching = false; query = ''; mood = ''; period = 'all'; }
+    if (search !== undefined) searching = search;
     refresh();
+    if (search === false && !fresh) focusId('archiveSearchOpen');
     if (lastFocus) { focusId(lastFocus); lastFocus = ''; }
   }
 

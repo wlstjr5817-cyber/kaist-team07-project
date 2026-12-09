@@ -99,7 +99,8 @@ main{max-width:640px;min-height:calc(100vh - 70px);padding:22px 24px 110px;margi
 .archive-day[aria-current=date] .archive-num{text-decoration:underline;text-underline-offset:2px}
 .archive-dots,.archive-thumbs{display:flex;align-items:center;justify-content:center}
 .archive-dots{height:16px;color:var(--accent);font-size:13px}
-.archive-dots .archive-emotion{width:15px;height:15px}
+.archive-dots .archive-emotion{width:14px;height:14px}
+.archive-dots .archive-emotion+.archive-emotion{margin-left:-2px}
 .archive-group{margin-top:14px}
 .archive-period{padding:7px 0;border-bottom:1px solid var(--line)}
 .archive-period span,.archive-item-sub,.archive-result-count,.archive-empty{color:var(--muted);font-size:16px}
