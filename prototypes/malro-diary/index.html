@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말로일기 발표</title>
+<meta name="claude:search" content="말로일기 발표 자료를 한 장씩 끊지 않고 끝없이 이어서 스크롤하며 보는 세로 페이지입니다. 짙은 남보라 패널과 밝은 라벤더 패널이 번갈아 떠오르고, 상단에 작은 내비게이션이 떠 있습니다. 휴대폰 세로 화면 시연 영상 두 개가 영상 크기에 맞춘 틀 안에서 화면에 들어오면 자동 재생됩니다. 음성 인식 감정일기 서비스를 소개하는 포트폴리오형 피치 덱입니다.">
+<script>document.documentElement.className = "js";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 구조: 어두운 바탕 위에 큰 둥근 패널이 이어서 떠오르는 한 장짜리 흐름.
+   간격은 8px 단위(--s1~--s6), 글자는 한 벌의 크기표(--t-*)만 씁니다. */
+:root {
+  --page: #110d22;
+  --night-a: #1c1735;
+  --night-b: #2f2562;
+  --night-ink: #f5f1ff;
+  --night-soft: #cfc4f0;
+  --night-line: rgba(255, 255, 255, .22);
+  --peach: #ffb27b;
+  --paper: #eeeaf7;
+  --paper-card: #f8f6fd;
+  --paper-head: #e3dfee;
+  --paper-rule: #cfc9de;
+  --ink: #2a2344;
+  --ink-soft: #5b5675;
+  --rust: #b4521a;
+
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 96px;
+  --gutter: clamp(24px, 6vw, 112px);
+  --pad-y: clamp(72px, 9vw, 136px);
+
+  --t-eyebrow: 13px;
+  --t-small: clamp(14px, 1.05vw, 16px);
+  --t-body: clamp(16px, 1.3vw, 19px);
+  --t-card: clamp(20px, 1.9vw, 26px);
+  --t-col: clamp(22px, 2.3vw, 32px);
+  --t-lead: clamp(20px, 2.1vw, 30px);
+  --t-h2: clamp(36px, 5.6vw, 84px);
+  --t-hero: clamp(52px, 8.2vw, 132px);
+
+  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --serif: "Instrument Serif", "Noto Sans KR", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--page); color: var(--night-ink); font-family: var(--font); font-size: var(--t-body); line-height: 1.7; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+#bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--peach); z-index: 30; }
+
+/* 떠 있는 내비게이션 */
+.nav { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: rgba(22, 17, 42, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .14); }
+.nav a { color: rgba(255, 255, 255, .68); text-decoration: none; font-size: 14px; font-weight: 500; line-height: 1; padding: 10px 18px; border-radius: 999px; letter-spacing: 0; transition: background .3s, color .3s; }
+.nav a:hover { color: #fff; }
+.nav a.on { background: rgba(255, 255, 255, .16); color: #fff; }
+.nav a:focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+
+main { display: grid; gap: var(--s2); padding: var(--s2); }
+
+/* 패널 */
+.panel { position: relative; overflow: hidden; border-radius: clamp(28px, 3.4vw, 52px); padding: var(--pad-y) var(--gutter); display: flow-root; }
+.panel.dark { background:
+  radial-gradient(70% 90% at 80% 0%, #3a2f78 0%, rgba(58, 47, 120, 0) 62%),
+  radial-gradient(80% 80% at 15% 100%, #2c2360 0%, rgba(44, 35, 96, 0) 60%),
+  linear-gradient(135deg, #1e1838 0%, #231c48 52%, #1b1633 100%);
+  color: var(--night-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.panel.dark.glow-left { background:
+  radial-gradient(70% 90% at 25% 100%, #3b3079 0%, rgba(59, 48, 121, 0) 62%),
+  radial-gradient(70% 70% at 95% 0%, #17122b 0%, rgba(23, 18, 43, 0) 60%),
+  linear-gradient(160deg, #261e4f 0%, #1e1839 55%, #1a1531 100%); }
+.panel.light { background: var(--paper); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(255, 255, 255, .35); }
+
+/* 스크롤에 따라 떠오르는 효과: 처음부터 보이는 상태에서 시작 */
+.panel { transform: translate3d(0, 44px, 0) scale(.97); transition: transform 1.3s cubic-bezier(.16, 1, .3, 1); }
+.panel.in { transform: none; }
+.rv { opacity: .3; transform: translate3d(0, 30px, 0); transition: transform 1.1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s), opacity 1s ease var(--d, 0s), translate .5s cubic-bezier(.16, 1, .3, 1); }
+.rv.in { opacity: 1; transform: none; }
+html:not(.js) .panel, html:not(.js) .rv { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .panel, .rv { transform: none; opacity: 1; transition: none; } }
+
+/* 글자 체계 */
+.eyebrow { margin: 0; font-size: var(--t-eyebrow); font-weight: 700; letter-spacing: .18em; line-height: 1.4; color: var(--rust); }
+.dark .eyebrow { color: var(--peach); }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.16; text-wrap: balance; }
+h2 { font-size: var(--t-h2); }
+.eyebrow + h2 { margin-top: var(--s3); }
+.ln { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.li { display: inline-block; transform: translate3d(0, 110%, 0); transition: transform 1.2s cubic-bezier(.16, 1, .3, 1) calc(var(--i, 0) * .12s + .1s); }
+.rv.in .li { transform: none; }
+h2.rv { opacity: 1; transform: none; }
+.ch { display: inline-block; transform: translate3d(0, 105%, 0) rotate(6deg); transform-origin: 0 100%; opacity: 0; transition: transform 1.3s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * .07s + .2s), opacity .8s ease calc(var(--i) * .07s + .2s); }
+[data-hero].in .ch { transform: none; opacity: 1; }
+[data-hero] { overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.w { display: inline-block; opacity: .12; transform: translate3d(0, .5em, 0); transition: opacity .9s ease calc(var(--i) * .045s + .15s), transform 1s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * .045s + .15s); }
+.rv.in .w { opacity: 1; transform: none; }
+h2 .hl { background: linear-gradient(currentColor, currentColor) 0 94% / 0% .05em no-repeat; transition: background-size 1.3s cubic-bezier(.16, 1, .3, 1) .9s; }
+h2.rv.in .hl { background-size: 100% .05em; }
+.card:hover, .member:hover, .pill:hover { translate: 0 -6px; }
+.card, .member { transition: translate .5s cubic-bezier(.16, 1, .3, 1), box-shadow .5s; }
+.card:hover { box-shadow: 0 24px 40px -24px rgba(60, 40, 120, .35); }
+.col { transition: border-color .4s; }
+.dark .col:hover { border-top-color: var(--peach); }
+.col:not(.rv):hover { border-top-color: var(--rust); }
+.phone { transition: scale .6s cubic-bezier(.16, 1, .3, 1); }
+.phone:hover { scale: 1.025; }
+.step .dot { transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+.step:hover .dot { transform: scale(1.6); }
+.steps::before { transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.8s cubic-bezier(.16, 1, .3, 1) .2s; }
+.steps.in::before { transform: scaleX(1); }
+.tablewrap { clip-path: inset(0 0 100% 0 round 20px); transition: clip-path 1.4s cubic-bezier(.16, 1, .3, 1), transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity 1s; }
+.tablewrap.in { clip-path: inset(0 0 0 0 round 20px); }
+@media (prefers-reduced-motion: reduce) { .li, .ch, .w { transform: none; opacity: 1; transition: none; } .tablewrap { clip-path: none; } h2 .hl { background-size: 100% .05em; } }
+.hl { color: var(--peach); }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+.note { margin: var(--s4) 0 0; font-size: var(--t-small); color: var(--ink-soft); line-height: 1.6; }
+.dark .note { color: var(--night-soft); }
+.quote { margin: var(--s5) 0 0; font-size: var(--t-lead); font-weight: 500; line-height: 1.5; letter-spacing: -.02em; color: var(--peach); max-width: 28em; text-wrap: balance; }
+
+/* 칸 */
+.cols { display: grid; gap: clamp(28px, 4vw, 64px); margin-top: var(--s5); }
+.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.col { border-top: 2px solid var(--ink); padding-top: var(--s3); }
+.dark .col { border-top: 1px solid var(--night-line); }
+.num { font-size: var(--t-eyebrow); font-weight: 700; letter-spacing: .14em; color: var(--rust); line-height: 1.4; }
+.dark .num { color: var(--peach); }
+.col h3 { margin: var(--s1) 0 var(--s2); font-size: var(--t-col); font-weight: 700; letter-spacing: -.03em; line-height: 1.3; text-wrap: balance; }
+.col p { margin: 0; font-size: var(--t-body); line-height: 1.7; color: var(--ink-soft); text-wrap: pretty; }
+.dark .col p { color: var(--night-soft); }
+
+/* 카드 */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s5); }
+.card { background: var(--paper-card); border-radius: clamp(20px, 2vw, 28px); padding: clamp(22px, 2.4vw, 34px) clamp(24px, 2.6vw, 38px); }
+.card .num { display: block; }
+.card h3 { margin: var(--s1) 0 var(--s1); font-size: var(--t-card); font-weight: 700; letter-spacing: -.03em; line-height: 1.3; text-wrap: balance; }
+.card p { margin: 0; font-size: var(--t-body); line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
+
+/* 목차 + 팀 */
+.s2body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: end; margin-top: var(--s5); }
+.toc { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); font-size: var(--t-lead); font-weight: 700; letter-spacing: -.03em; line-height: 1.3; }
+.toc span { display: inline-block; min-width: 2.2em; color: var(--rust); }
+.team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.member { background: var(--paper-card); border-radius: 20px; padding: 20px 24px; }
+.member b { display: block; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+.member span { display: block; margin-top: 4px; font-size: var(--t-small); color: var(--ink-soft); line-height: 1.5; }
+.s2body .note { margin-top: var(--s3); }
+
+/* 표 */
+.tablewrap { margin-top: var(--s5); border: 1px solid var(--paper-rule); border-radius: 20px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-body); line-height: 1.6; }
+th, td { padding: 20px 28px; text-align: left; vertical-align: top; }
+th { background: var(--paper-head); color: var(--rust); font-size: var(--t-small); font-weight: 700; letter-spacing: .04em; }
+td { border-top: 1px solid var(--paper-rule); }
+td:first-child { width: 36%; font-weight: 500; }
+td:last-child { color: var(--ink-soft); }
+
+/* 서비스 경험 */
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); margin-top: var(--s5); position: relative; }
+.steps::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: linear-gradient(90deg, #cdbef0, #8d75cf 70%, var(--peach)); opacity: .55; }
+.step { position: relative; }
+.dot { display: block; width: 15px; height: 15px; border-radius: 50%; margin-bottom: var(--s4); position: relative; box-shadow: 0 0 0 6px rgba(255, 255, 255, .04); }
+.step h3 { margin: 0 0 var(--s1); font-size: clamp(28px, 3.3vw, 48px); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
+.step p { margin: 0; font-size: var(--t-body); line-height: 1.65; color: var(--night-soft); text-wrap: pretty; }
+
+/* 표지와 마무리 */
+.hero { min-height: calc(100svh - 2 * var(--s2)); display: flex; flex-direction: column; justify-content: center; padding-top: 128px; }
+.hero h1 { font-size: var(--t-hero); letter-spacing: -.04em; line-height: 1.1; }
+.hero .lead { margin: var(--s4) 0 0; font-size: var(--t-lead); line-height: 1.55; color: var(--night-soft); max-width: 22em; letter-spacing: -.02em; }
+.hero .meta { margin: var(--s6) 0 0; font-size: var(--t-small); letter-spacing: .06em; line-height: 1.9; color: #c8bcee; }
+.hero .meta b { font-weight: 500; letter-spacing: .14em; }
+.scrollcue { position: absolute; left: var(--gutter); bottom: var(--s4); width: 28px; height: 28px; color: var(--night-soft); opacity: .7; animation: cue 2.4s ease-in-out infinite; }
+@keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .scrollcue { animation: none; } }
+.orb { position: absolute; border-radius: 50%; filter: blur(10px); pointer-events: none; will-change: transform; }
+.orb.warm { background: radial-gradient(circle at 50% 50%, #e6a077 0%, #d98657 52%, rgba(217, 134, 87, 0) 72%); }
+.orb.cool { background: radial-gradient(circle at 50% 50%, #a99ae8 0%, #8f7fdc 45%, rgba(143, 127, 220, 0) 72%); }
+.end { min-height: 78svh; display: flex; flex-direction: column; justify-content: center; }
+.end .sub { margin: var(--s4) 0 0; font-size: var(--t-lead); line-height: 1.6; color: var(--night-soft); max-width: 26em; letter-spacing: -.02em; text-wrap: balance; }
+.thanks { margin: var(--s5) 0 0; font-size: var(--t-lead); font-weight: 700; color: var(--peach); letter-spacing: -.02em; }
+
+/* 영상: 영상 크기에 딱 맞춘 틀 */
+.split { display: grid; gap: clamp(32px, 5vw, 96px); align-items: center; }
+.split.s9 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.split.s10 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.vcell { display: flex; justify-content: center; }
+.phone { --ar: 1080 / 2340; position: relative; margin: 0; aspect-ratio: var(--ar); height: min(84svh, 920px); max-width: 100%; padding: 10px; border-radius: 48px; background: #0d0919; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 60px 100px -40px rgba(0, 0, 0, .7), 0 0 90px -20px rgba(124, 95, 201, .45); display: grid; place-items: center; color: var(--night-soft); text-align: center; cursor: pointer; }
+.phone video { width: 100%; height: 100%; object-fit: cover; border-radius: 38px; display: block; background: #000; }
+.phone .ph { padding: var(--s3); }
+.phone .ph b { display: block; font-size: var(--t-body); font-weight: 500; }
+.phone .ph span { display: block; margin-top: 8px; font-size: 13px; opacity: .65; line-height: 1.5; }
+.phone.has-video { cursor: default; }
+.phone.has-video .ph { display: none; }
+.phone.drag { outline: 3px dashed var(--peach); outline-offset: 6px; }
+.phone input { display: none; }
+.s9 h2 .serif { font-size: 1.12em; }
+.split h2 { font-size: clamp(32px, 4vw, 60px); }
+.split .cols { margin-top: var(--s4); gap: var(--s3); }
+
+/* 모바일 */
+@media (max-width: 860px) {
+  .c3, .cards, .s2body, .team, .split.s9, .split.s10 { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .steps::before { display: none; }
+  .dot { margin-bottom: var(--s2); }
+  .ln { display: inline; }
+  .phone { height: min(76svh, 640px); }
+  th, td { padding: 16px 18px; }
+  td:first-child { width: auto; }
+  .nav a { padding: 9px 13px; }
+  .hero .meta { margin-top: var(--s5); }
+}
+@media (max-width: 640px) {
+  table, tbody, tr, td, th { display: block; width: 100%; }
+  thead { display: none; }
+  td:first-child { font-weight: 700; padding-bottom: 4px; border-top: 1px solid var(--paper-rule); }
+  td:last-child { border-top: 0; padding-top: 0; }
+  tr:first-child td:first-child { border-top: 0; }
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav class="nav" id="nav" aria-label="바로가기">
+  <a href="#s1" data-t="s1">소개</a>
+  <a href="#s3" data-t="s3">고민</a>
+  <a href="#s7" data-t="s7">서비스</a>
+  <a href="#s9" data-t="s9">시연</a>
+</nav>
+
+<main>
+
+<!-- 01 표지 -->
+<section class="panel dark hero in" id="s1">
+  <div class="orb warm" data-speed="-.12" style="right: 14%; top: 14%; width: clamp(180px, 22vw, 400px); aspect-ratio: 1;"></div>
+  <div class="orb cool" data-speed="-.22" style="right: 6%; bottom: 14%; width: clamp(120px, 15vw, 290px); aspect-ratio: 1;"></div>
+  <h1 data-hero>말로일기</h1>
+  <p class="lead rv in" style="--d:.1s">자연스럽게 말로 이야기하면서 나의 감정을 발견하는 음성 인식 감정일기</p>
+  <p class="meta rv in" style="--d:.2s"><b>KAIST PMBA &nbsp;|&nbsp; Team 07</b><br>김한솜 · 류대훈 · 양진석 · 우승현</p>
+  <svg class="scrollcue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+</section>
+
+<!-- 02 목차와 역할 -->
+<section class="panel light" id="s2">
+  <p class="eyebrow rv">02 — 목차와 역할</p>
+  <div class="s2body">
+    <ol class="toc rv" style="--d:.05s">
+      <li><span>01</span>초기 고민과 방향 전환</li>
+      <li><span>02</span>우리 같은 사람을 위한 서비스</li>
+      <li><span>03</span>서비스 경험과 디자인</li>
+      <li><span>04</span>핵심 기능과 시연</li>
+    </ol>
+    <div class="rv" style="--d:.15s">
+      <div class="team">
+        <div class="member"><b>김한솜</b><span>QA · 발표 자료</span></div>
+        <div class="member"><b>류대훈</b><span>서비스 구현 · 디자인</span></div>
+        <div class="member"><b>양진석</b><span>서비스 구현 · 디자인</span></div>
+        <div class="member"><b>우승현</b><span>발표</span></div>
+      </div>
+      <p class="note">아이디어는 네 명이 함께 제안하고 디벨롭 했습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 초기 고민 -->
+<section class="panel light" id="s3">
+  <p class="eyebrow rv">03 — 초기 고민</p>
+  <h2 class="rv" style="--d:.05s"><span class="ln">빅데이터 기반 추천,</span> <span class="ln">세 개의 벽에 부딪혔습니다.</span></h2>
+  <div class="cols c3">
+    <div class="col rv"><div class="num">01</div><h3>데이터 수집의 한계</h3><p>막히는 크롤링, 개인 콘텐츠의 법적 제한, 모든 데이터를 갖출 수 없는 현실</p></div>
+    <div class="col rv" style="--d:.1s"><div class="num">02</div><h3>이미 많은 서비스</h3><p>공공데이터를 재가공한 서비스가 이미 넘쳐 차별점이 약했다</p></div>
+    <div class="col rv" style="--d:.2s"><div class="num">03</div><h3>구체화되지 않는 니즈</h3><p>외국인은 상태에 따라 필요한 서비스가 달라 니즈를 좁히지 못했다</p></div>
+  </div>
+  <p class="note rv">와인 추천 앱 · 외국인을 위한 서울 핫스팟 앱</p>
+</section>
+
+<!-- 04 아이디어 전환 -->
+<section class="panel dark glow-left" id="s4">
+  <p class="eyebrow rv">04 — 아이디어 전환</p>
+  <h2 class="rv" style="--d:.05s"><span class="ln">기록하고 싶지만,</span> <span class="ln">꾸준하기는 어려웠다</span></h2>
+  <div class="cols c3">
+    <div class="col rv"><div class="num">01</div><h3>일기는 쓰다 만다</h3><p>매년 새해 목표는 기록하기. 쓰는 것 자체가 지속 가능하지 않을수도</p></div>
+    <div class="col rv" style="--d:.1s"><div class="num">02</div><h3>음성 메모는 편하다</h3><p>종이와 펜을 찾아 앉지 않아도 언제 어디서나 기록할 수 있다</p></div>
+    <div class="col rv" style="--d:.2s"><div class="num">03</div><h3>말하면 더 잘 이해한다</h3><p>친구와 대화하거나 설명할 때 감정이 더 또렷해진다</p></div>
+  </div>
+  <p class="quote rv">언제 어디서나 말로 기록한다면, 더 자주 기록하고, 그날의 감정도 더 잘 떠올릴 수 있지 않을까?</p>
+</section>
+
+<!-- 05 지향하는 것 -->
+<section class="panel light" id="s5">
+  <p class="eyebrow rv">05 — 말로일기가 지향하는 것</p>
+  <h2 class="rv" style="--d:.05s">네 가지를 담을 수 있는 일기장</h2>
+  <div class="cards">
+    <div class="card rv"><span class="num">01</span><h3>언제 어디서나, 가장 쉽고 간편하게</h3><p>장소와 시간에 상관없이 말로 기록한다</p></div>
+    <div class="card rv" style="--d:.08s"><span class="num">02</span><h3>나를 돌아보고 성찰하며 힐링하는</h3><p>덮어두고 지나가다 쌓이지 않도록 결국 나를 위한 시간</p></div>
+    <div class="card rv" style="--d:.16s"><span class="num">03</span><h3>기록보다 감정에 집중</h3><p>단순 하루의 일과 나열이 아닌 감정을 들여다보는 방법</p></div>
+    <div class="card rv" style="--d:.24s"><span class="num">04</span><h3>일기를 넘어 확장</h3><p>순간의 감정과 기록이 이어지며 상방이 열린 서비스</p></div>
+  </div>
+  <p class="note rv">처음 구상했던 메모·사진 같은 기능은 덜어냈습니다.</p>
+</section>
+
+<!-- 06 타깃 -->
+<section class="panel light" id="s6">
+  <p class="eyebrow rv">06 — 타깃</p>
+  <h2 class="rv" style="--d:.05s">우리 같은 사람을 위한 서비스</h2>
+  <div class="tablewrap rv">
+    <table>
+      <thead><tr><th>누구</th><th>말로일기가 맞는 이유</th></tr></thead>
+      <tbody>
+        <tr><td>일기를 시작했다가 포기하거나 접은 2030 직장인</td><td>쓰는 부담이 크면 기록이 끊깁니다. 말로 남기면 시작 장벽이 낮고, 하루에 여러 번 가볍게 남길 수 있습니다.</td></tr>
+        <tr><td>감정을 “그냥 힘들다” 정도로만 표현하는 것에 그치는 사람</td><td>감정 42가지에서 고르는 것만으로 마음에 이름을 붙이고, 성찰 질문이 정리를 이어 줍니다.</td></tr>
+        <tr><td>야간 대학원을 병행하는, 눈코뜰새 없이 바쁜 직장인</td><td>책상에 앉을 시간이 부족해도 이동 중이나 틈새 시간에 말로 남기고, 감정만 남기고 넘어갈 수 있습니다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note rv">함께 본 특징 · 감정 입자도 · 감정 라벨링 · 회상 편향 · 감정노동</p>
+</section>
+
+<!-- 07 서비스 경험 -->
+<section class="panel dark" id="s7">
+  <p class="eyebrow rv">07 — 서비스 경험</p>
+  <h2 class="rv" style="--d:.05s">나를 더 깊이 이해하는 다섯 걸음</h2>
+  <div class="steps rv">
+    <div class="step rv"><i class="dot" style="background:#cdbef0"></i><h3>발견</h3><p>42가지 감정을 살펴보며 오늘의 나를 돌아봅니다</p></div>
+    <div class="step rv" style="--d:.08s"><i class="dot" style="background:#b9a5e8"></i><h3>표현</h3><p>말로 하루의 경험과 감정을 자유롭게 쏟아냅니다</p></div>
+    <div class="step rv" style="--d:.16s"><i class="dot" style="background:#a38fdc"></i><h3>정리</h3><p>오늘 하루를 회고하고 정리합니다</p></div>
+    <div class="step rv" style="--d:.24s"><i class="dot" style="background:#8d75cf"></i><h3>성찰</h3><p>다양한 질문으로 스스로를 돌아보고 감정을 정리하도록 돕습니다</p></div>
+    <div class="step rv" style="--d:.32s"><i class="dot" style="background:#ffb27b"></i><h3>힐링</h3><p>나를 들여다보며 조금씩 나아지고 개선됩니다.</p></div>
+  </div>
+  <p class="quote rv">일기를 대신 써 주는 도구가 아니라, 나를 더 깊이 이해하도록 돕는 역할</p>
+</section>
+
+<!-- 08 디자인 -->
+<section class="panel light" id="s8">
+  <p class="eyebrow rv">08 — 디자인</p>
+  <h2 class="rv" style="--d:.05s">감정이 살아 있는 화면</h2>
+  <div class="cards">
+    <div class="card rv"><span class="num">01</span><h3>엘리멘탈에서 얻은 영감</h3><p>각 감정이 어떤 느낌인지 생동감 있게 표현했다</p></div>
+    <div class="card rv" style="--d:.08s"><span class="num">02</span><h3>옅은 보라색</h3><p>채도를 낮추고 밝게 해서 차분히 하루를 돌아보는 분위기</p></div>
+    <div class="card rv" style="--d:.16s"><span class="num">03</span><h3>귀엽고 손글씨 같은 폰트</h3><p>사람의 손길과 따뜻함이 느껴지도록</p></div>
+    <div class="card rv" style="--d:.24s"><span class="num">04</span><h3>직관적인 UI·UX</h3><p>누구나 바로 쓸 수 있는 화면</p></div>
+  </div>
+</section>
+
+<!-- 09 핵심 + 영상 -->
+<section class="panel dark glow-left" id="s9" style="padding-top: clamp(56px, 6vw, 96px); padding-bottom: clamp(56px, 6vw, 96px);">
+  <div class="split s9">
+    <div>
+      <p class="eyebrow rv">09 — 핵심</p>
+      <h2 class="rv" style="--d:.05s"><span class="ln">감정을</span> <span class="ln"><span class="hl serif">42</span><span class="hl">가지</span>로 세분화</span></h2>
+      <p class="quote rv" style="--d:.15s; color: var(--night-soft); font-weight: 400;">오늘은 말하고 싶지 않다면, 감정에만 집중해도 괜찮아요</p>
+    </div>
+    <div class="vcell rv" style="--d:.1s">
+      <figure class="phone" data-src="videos/demo-1.mp4">
+        <div class="ph"><b>시연 영상 1분</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+        <input type="file" accept="video/*">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 10 기록하고 찾는다 + 영상 -->
+<section class="panel light" id="s10" style="padding-top: clamp(56px, 6vw, 96px); padding-bottom: clamp(56px, 6vw, 96px);">
+  <div class="split s10">
+    <div>
+      <p class="eyebrow rv">10 — 기록하고, 찾는다</p>
+      <h2 class="rv" style="--d:.05s"><span class="ln">하루 여러 번 남기고,</span> <span class="ln">필요할 때 바로 찾는다</span></h2>
+      <div class="cols" style="grid-template-columns: minmax(0, 1fr);">
+        <div class="col rv"><h3>하루에 여러 번</h3><p>정해진 시간에 앉아서만이 아니라 언제 어디서든 가볍게</p></div>
+        <div class="col rv" style="--d:.08s"><h3>순간에 가깝게</h3><p>나를 이해할 단서가 차곡차곡 쌓인다</p></div>
+        <div class="col rv" style="--d:.16s"><h3>캘린더와 검색</h3><p>쌓인 기록을 날짜와 키워드로 바로 찾는다</p></div>
+      </div>
+    </div>
+    <div class="vcell rv" style="--d:.1s">
+      <figure class="phone" data-src="videos/demo-2.mp4">
+        <div class="ph"><b>시연 영상</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+        <input type="file" accept="video/*">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 11 마무리 -->
+<section class="panel dark end" id="s11">
+  <div class="orb warm" data-speed="-.14" style="right: 12%; top: 12%; width: clamp(160px, 18vw, 350px); aspect-ratio: 1;"></div>
+  <p class="eyebrow rv">11 — 마무리</p>
+  <h2 class="rv" style="--d:.05s; margin-top: var(--s5);"><span class="ln">일기를 쓰는 일</span> <span class="ln">자체가 <span class="hl">힐링</span>이 되는 경험</span></h2>
+  <p class="sub rv" style="--d:.12s">감정을 발견하고, 자유롭게 표현하고, 질문으로 되돌아보며 스스로를 이해하고 위로하는 시간</p>
+  <p class="thanks rv" style="--d:.2s">감사합니다</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // 스크롤하면 패널과 글이 자연스럽게 떠오른다
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    $$(".panel, .rv").forEach(function (el) { if (!el.classList.contains("in")) io.observe(el); });
+  } else {
+    $$(".panel, .rv").forEach(function (el) { el.classList.add("in"); });
+  }
+
+  // 글자·줄·단어 단위 모션 준비
+  $$("h2 .ln").forEach(function (ln, i) {
+    var s = document.createElement("span"); s.className = "li";
+    while (ln.firstChild) s.appendChild(ln.firstChild);
+    ln.appendChild(s); s.style.setProperty("--i", $$(".ln", ln.parentNode).indexOf(ln));
+  });
+  $$("h2:not(:has(.ln))").forEach(function (h) {
+    var s = document.createElement("span"); s.className = "li"; s.style.display = "inline-block";
+    while (h.firstChild) s.appendChild(h.firstChild); h.appendChild(s);
+    var w = document.createElement("span"); w.style.cssText = "display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em"; h.appendChild(w); w.appendChild(s);
+  });
+  var hh = document.querySelector("[data-hero]");
+  if (hh) {
+    var t = hh.textContent; hh.setAttribute("aria-label", t); hh.textContent = "";
+    Array.prototype.forEach.call(t, function (c, i) { var s = document.createElement("span"); s.className = "ch"; s.setAttribute("aria-hidden", "true"); s.style.setProperty("--i", i); s.textContent = c; hh.appendChild(s); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { hh.classList.add("in"); }); });
+  }
+  $$(".quote, .hero .lead, .end .sub, .s9 .quote").forEach(function (p) {
+    var n = 0; var words = p.textContent.trim().split(/s+/); p.textContent = "";
+    words.forEach(function (wd, i) { var s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i); s.textContent = wd; p.appendChild(s); p.appendChild(document.createTextNode(" ")); });
+  });
+  $$(".hero .lead, .hero .meta").forEach(function (e) { e.classList.add("in"); });
+
+  // 위치 표시, 진행바, 패럴랙스
+  var bar = document.getElementById("bar");
+  var links = $$("#nav a");
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("data-t")); });
+  var orbs = $$("[data-speed]");
+  var hero = null;
+  var ticking = false;
+
+  function frame() {
+    ticking = false;
+    var vh = window.innerHeight, max = document.documentElement.scrollHeight - vh;
+    bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+    var cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= vh * 0.45) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+    if (reduce) return;
+    orbs.forEach(function (o) {
+      var p = o.closest(".panel").getBoundingClientRect();
+      o.style.transform = "translate3d(0," + ((p.top + p.height / 2 - vh / 2) * parseFloat(o.getAttribute("data-speed"))).toFixed(1) + "px,0)";
+    });
+    $$(".phone").forEach(function (p) { var r = p.getBoundingClientRect(); p.style.translate = "0 " + (((r.top + r.height / 2 - vh / 2) * -0.06).toFixed(1)) + "px"; });
+    if (hero) {
+      var y = Math.min(window.scrollY, vh);
+      hero.style.transform = "translate3d(0," + (y * 0.18).toFixed(1) + "px,0)";
+    }
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener("scroll", req, { passive: true });
+  window.addEventListener("resize", req);
+  frame();
+
+  // 영상: 영상 크기에 틀을 맞추고, 화면에 들어오면 재생한다
+  var vio = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target.querySelector("video"); if (!v) return;
+      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
+    });
+  }, { threshold: 0.5 }) : null;
+
+  function attach(box, src) {
+    var old = box.querySelector("video"); if (old) old.remove();
+    var v = document.createElement("video");
+    v.controls = true; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+    v.addEventListener("loadedmetadata", function () {
+      if (v.videoWidth && v.videoHeight) box.style.setProperty("--ar", v.videoWidth + " / " + v.videoHeight);
+    });
+    v.addEventListener("loadeddata", function () { box.classList.add("has-video"); if (vio) { vio.unobserve(box); vio.observe(box); } });
+    v.addEventListener("error", function () { if (v.parentNode) v.parentNode.removeChild(v); box.classList.remove("has-video"); });
+    v.src = src;
+    box.insertBefore(v, box.firstChild);
+  }
+  $$(".phone").forEach(function (box) {
+    var input = box.querySelector("input");
+    attach(box, box.getAttribute("data-src"));
+    box.addEventListener("click", function (e) { if (!box.classList.contains("has-video") && e.target !== input) input.click(); });
+    input.addEventListener("change", function () { if (input.files[0]) attach(box, URL.createObjectURL(input.files[0])); });
+    ["dragenter", "dragover"].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); box.classList.add("drag"); }); });
+    ["dragleave", "drop"].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); box.classList.remove("drag"); }); });
+    box.addEventListener("drop", function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files[0];
+      if (f && f.type.indexOf("video/") === 0) attach(box, URL.createObjectURL(f));
+    });
+  });
+})();
+</script>
+</body>
+</html>
