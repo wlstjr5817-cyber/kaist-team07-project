@@ -48,7 +48,7 @@
     catch{announce('이 브라우저에 저장할 수 없어요. 입력한 내용은 이 창에 남아 있어요.');return false;}
   }
   // The unsaved diary lives in localStorage so closing the app or tab does not lose it.
-  function storeDraft(){grow();try{localStorage.setItem(draftKey, JSON.stringify({selected,text:$('original').value,editId,open:!$('compose').hidden,asked,day}));}catch{}}
+  function storeDraft(){grow();syncAskButton();try{localStorage.setItem(draftKey, JSON.stringify({selected,text:$('original').value,editId,open:!$('compose').hidden,asked,day}));}catch{}}
   function clearDraft(){
     selected=[];editId='';usedVoice=false;asked=null;day='';renderAsk();syncLabel();syncDay();$('original').value='';$('compose').hidden=true;
     $('home').dataset.composing='false';displayMic('idle');voiceStatus('');
@@ -123,7 +123,7 @@
   function renderAsk(){
     const box=$('askArea');if(!box)return;
     box.replaceChildren();box.hidden=!asked;
-    $('askQuestion').hidden=Boolean(asked);
+    syncAskButton();
     if(!asked)return;
     box.append(make('h2','section-heading','일기에 대한 질문'));
     const more=button('',()=>{if(!recording)caretToEnd(false);startVoice();},'pill');more.id='askVoice';
@@ -134,6 +134,15 @@
     const row=make('div','ask-actions');row.append(more,type);
     box.append(make('p','reflection-question',asked.question),row);
   }
+  // Once a question is shown, the button comes back only when the diary has changed since,
+  // so a new question always reflects what is written now.
+  function syncAskButton(){
+    const ask=$('askQuestion');if(!ask)return;
+    const changed=Boolean(asked) && $('original').value.trim()!==(asked.text??'');
+    ask.hidden=Boolean(asked)&&!changed;
+    const name=changed?'바뀐 일기로 다시 질문 받기':'일기에 대한 질문 받기';
+    if(ask.textContent!==name)ask.textContent=name;
+  }
   function caretToEnd(gap){
     const field=$('original');
     if(gap && field.value.trim())field.value=field.value.replace(/\s*$/,'')+'\n\n';
@@ -143,8 +152,9 @@
     if(recording)await requestStop();
     const text=$('original').value.trim();
     if(!text){announce('일기를 한 줄이라도 먼저 적어 주세요.');$('original').focus();return;}
-    const reply=MalloReflect.read(text,selected.map(label));
-    asked={question:reply.question};
+    const reply=MalloReflect.read(text,selected.map(label)),again=asked?.question===reply.question;
+    asked={question:reply.question,text};
+    if(again)announce('지금 일기로는 같은 질문이 나와요. 조금 더 이어 쓴 뒤 다시 받아 보세요.');
     renderAsk();storeDraft();
     caretToEnd(true);$('original').focus({preventScroll:true});
     $('askArea').scrollIntoView({block:'nearest'});
@@ -442,7 +452,7 @@
       selected=feelings.normalize(draft.selected);editId=(draft.editId && get(draft.editId))?draft.editId:'';
       $('original').value=String(draft.text||'').slice(0,8000);$('compose').hidden=!draft.open;
       const q=draft.asked;
-      if(q && typeof q.question==='string' && q.question)asked={question:q.question.slice(0,500)};
+      if(q && typeof q.question==='string' && q.question)asked={question:q.question.slice(0,500),text:typeof q.text==='string'?q.text:String(draft.text||'').trim()};
       day=validKey(draft.day)?draft.day:'';
     }
   }catch{}
