@@ -336,18 +336,13 @@
       openArchive(true);announce('일기를 지웠어요.');
     });
   }
+  // Cancel leaves at once: a new diary is discarded, an edit falls back to the saved diary.
   async function cancelWrite(){
     if(recording)await requestStop();
-    const old=editId?get(editId):null,text=$('original').value.trim();
-    const changed=old?text!==(old.text+(old.answer?'\n\n'+old.answer:'')).trim():Boolean(text);
-    const leave=()=>{
-      const keep=old?[]:[...selected];
-      clearDraft();
-      if(old){showSaved(old);return;}
-      selected=keep;syncSelection();openHome();
-    };
-    if(!changed){leave();return;}
-    confirmHere($('writeCancel'),old?'고친 내용을 버리고 나갈까요?':'쓰던 일기를 지우고 나갈까요?',old?'버리고 나가기':'지우고 나가기','계속 쓰기',leave);
+    const old=editId?get(editId):null,keep=old?[]:[...selected];
+    clearDraft();
+    if(old){showSaved(old);return;}
+    selected=keep;syncSelection();openHome();
   }
   function addWriting(e,anchor){
     if($('original').value.trim() && anchor){
