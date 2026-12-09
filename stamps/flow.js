@@ -140,7 +140,7 @@
     const ask=$('askQuestion');if(!ask)return;
     const changed=Boolean(asked) && $('original').value.trim()!==(asked.text??'');
     ask.hidden=Boolean(asked)&&!changed;
-    const name=changed?'바뀐 일기로 다시 질문 받기':'일기에 대한 질문 받기';
+    const name=changed?'다시 질문 받기':'일기에 대한 질문 받기';
     if(ask.textContent!==name)ask.textContent=name;
   }
   /* Questions for the diary: one is picked at random, not from what the diary says.
