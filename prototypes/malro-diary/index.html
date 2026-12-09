@@ -112,9 +112,9 @@ h2.rv.in .hl { background-size: 100% .05em; }
 .step:hover .dot { transform: scale(1.6); }
 .steps::before { transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.8s cubic-bezier(.16, 1, .3, 1) .2s; }
 .steps.in::before { transform: scaleX(1); }
-.tablewrap { clip-path: inset(0 0 100% 0 round 20px); transition: clip-path 1.4s cubic-bezier(.16, 1, .3, 1), transform 1.1s cubic-bezier(.16, 1, .3, 1), opacity 1s; }
-.tablewrap.in { clip-path: inset(0 0 0 0 round 20px); }
-@media (prefers-reduced-motion: reduce) { .li, .ch, .w { transform: none; opacity: 1; transition: none; } .tablewrap { clip-path: none; } h2 .hl { background-size: 100% .05em; } }
+.tablewrap table { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s cubic-bezier(.16, 1, .3, 1) .15s; }
+.tablewrap.in table { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .li, .ch, .w { transform: none; opacity: 1; transition: none; } .tablewrap table { clip-path: none; } h2 .hl { background-size: 100% .05em; } }
 .hl { color: var(--peach); }
 .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
 .note { margin: var(--s4) 0 0; font-size: var(--t-small); color: var(--ink-soft); line-height: 1.6; }
