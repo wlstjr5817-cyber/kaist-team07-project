@@ -157,3 +157,5 @@ dialog::backdrop{background:rgba(42,33,52,.27)}
 #diaryDay{font:inherit;font-size:17px;color:var(--ink);border:1px solid var(--line);border-radius:100px;padding:3px 13px;background:var(--pale);min-height:38px}
 @media(max-width:360px){.mast-inner,main{padding-left:15px;padding-right:15px}#today{font-size:14px}.archive-day{min-height:41px}#quick{--mood-art-size:46px}}
 @media(min-width:850px){body{background:#fcfafd}.mast,.bottom-nav{background:white}main{background:white;border:1px solid var(--line);border-top:none;border-bottom:none;padding:34px 52px 110px}.mast-inner{padding:16px 52px}.choose h1{margin-bottom:22px}}
+
+#allMoods .empty-message{grid-column:1/-1;margin:6px 2px;line-height:1.6}
