@@ -134,13 +134,11 @@
     const row=make('div','ask-actions');row.append(more,type);
     box.append(make('p','reflection-question',asked.question),row);
   }
-  // Once a question is shown, the button comes back only when the diary has changed since,
-  // so a new question always reflects what is written now.
+  // After the first question the same button offers another one at any time.
   function syncAskButton(){
     const ask=$('askQuestion');if(!ask)return;
-    const changed=Boolean(asked) && $('original').value.trim()!==(asked.text??'');
-    ask.hidden=Boolean(asked)&&!changed;
-    const name=changed?'다시 질문 받기':'일기에 대한 질문 받기';
+    ask.hidden=false;
+    const name=asked?'다시 질문 받기':'일기에 대한 질문 받기';
     if(ask.textContent!==name)ask.textContent=name;
   }
   /* Questions for the diary: one is picked at random, not from what the diary says.
