@@ -143,6 +143,37 @@
     const name=changed?'바뀐 일기로 다시 질문 받기':'일기에 대한 질문 받기';
     if(ask.textContent!==name)ask.textContent=name;
   }
+  /* Questions for the diary: one is picked at random, not from what the diary says.
+     {감정} becomes the chosen feelings ("‘불안해요’라는 감정") or, with none chosen, "그 마음".
+     1–7 come from the team (김한솜); 8–20 are drafts to be reviewed by the team. */
+  const QUESTIONS=[
+    '오늘 {감정}을 느낀 시작점은 어디였나요?',
+    '오늘 {감정}을 어떻게 풀어내고 싶나요?',
+    '오늘 {감정}을 누구와 나누어 보았나요?',
+    '오늘은 {감정}에 더 집중하고 싶나요, 아니면 그냥 그대로 두고 싶나요?',
+    '오늘 느낀 {감정}은 특별한 감정인가요, 늘 느끼는 감정인가요?',
+    '오늘 어떤 일이 있었기에 {감정}이 더 컸을까요?',
+    '오늘 기록해 두고 싶은 감정의 변화는 무엇인가요?',
+    '{감정}이 처음 들었을 때 몸은 어떤 느낌이었나요?',
+    '지금 다시 떠올리면 {감정}은 그때와 어떻게 달라졌나요?',
+    '{감정}을 느꼈던 다른 날이 떠오르나요? 그날과 오늘은 무엇이 달랐나요?',
+    '그 순간 나에게 가장 필요했던 것은 무엇이었나요?',
+    '오늘의 나에게 해 주고 싶은 말이 있다면 무엇인가요?',
+    '오늘 하루를 한 단어로 표현한다면 무엇인가요?',
+    '같은 일이 내일 다시 일어난다면 어떻게 하고 싶나요?',
+    '오늘 {감정}을 바꾼 작은 계기가 있었나요?',
+    '오늘 고마웠던 사람이나 순간이 있었나요?',
+    '오늘 스스로 잘 해냈다고 느낀 일은 무엇인가요?',
+    '그때 하지 못한 말이 있다면 무엇인가요?',
+    '오늘 일기에서 가장 오래 기억하고 싶은 장면은 무엇인가요?',
+    '{감정}은 나에게 무엇을 알려 주려 했을까요?'
+  ];
+  function pickQuestion(moodIds,avoid=''){
+    const names=(moodIds||[]).map(label).filter(Boolean);
+    const feeling=names.length?names.map(n=>'‘'+n+'’').join('·')+'라는 감정':'그 마음';
+    const all=QUESTIONS.map(q=>q.replaceAll('{감정}',feeling)),pool=all.filter(q=>q!==avoid);
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
   function caretToEnd(gap){
     const field=$('original');
     if(gap && field.value.trim())field.value=field.value.replace(/\s*$/,'')+'\n\n';
@@ -152,9 +183,7 @@
     if(recording)await requestStop();
     const text=$('original').value.trim();
     if(!text){announce('일기를 한 줄이라도 먼저 적어 주세요.');$('original').focus();return;}
-    const reply=MalloReflect.read(text,selected.map(label)),again=asked?.question===reply.question;
-    asked={question:reply.question,text};
-    if(again)announce('지금 일기로는 같은 질문이 나와요. 조금 더 이어 쓴 뒤 다시 받아 보세요.');
+    asked={question:pickQuestion(selected,asked?.question),text};
     renderAsk();storeDraft();
     caretToEnd(true);$('original').focus({preventScroll:true});
     $('askArea').scrollIntoView({block:'nearest'});
@@ -260,7 +289,7 @@
     if(editId && !old){announce('이 일기를 찾을 수 없어요.');return;}
     const now=Date.now(),text=content||old?.text||'';
     const today=dayKey(new Date()),diaryDate=validKey(day)&&day<today?day:today;
-    const moodIds=[...selected], response=text?MalloReflect.read(text,moodIds.map(label)):null, question=asked?.question||response?.question||'';
+    const moodIds=[...selected], response=text?MalloReflect.read(text,moodIds.map(label)):null, question=asked?.question||(text?pickQuestion(moodIds):'');
     const e={...old,id:old?.id || (crypto.randomUUID?.()||now.toString(36)+Math.random().toString(36).slice(2)),created:old?.created||now,moods:moodIds,text,diaryDate,question,empathy:response?.insight||'',responseSource:'local',answer:'',star:old?.star||'',revisit:old?.revisit||''};
     if(!persist(e))return;
     clearDraft();showSaved(e,true,Boolean(old?.text));
@@ -389,14 +418,13 @@
       panel.append(original);
       // Answers written in the older separate box belong to the diary itself.
       if(e.answer)original.querySelector('.saved-quote').after(make('p','entry-text saved-quote',e.answer));
-      const reply=MalloReflect.read(e.text,e.moods.map(label));
       // The question is a prompt for writing, so it shows right after saving, not when rereading
       // an old diary.
       if(isNew&&!edited){
         const q=make('section','question-area');
         const fromClaude=e.responseSource==='claude';
         q.append(make('h2','section-heading',fromClaude?'Claude의 질문':'일기에 대한 질문'),...(fromClaude?[make('span','entry-meta','Claude Code가 쓴 질문')]:[]));
-        q.append(make('p','reflection-question',e.question||reply.question));
+        q.append(make('p','reflection-question',e.question||pickQuestion(e.moods)));
         appendCloudChoice(q,e);panel.append(q);
       }
     }else{
