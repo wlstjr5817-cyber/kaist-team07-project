@@ -443,7 +443,7 @@
     panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});
   }
   function stampDateDay(date){const d=new Date(date);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;}
-  // Old diaries are found in 일기장 (한 달 전 오늘 · 작년 오늘), not pushed onto the home screen.
+  // Old diaries are found in 일기장 (한 달 전 오늘 · 1년 전 오늘), not pushed onto the home screen.
   function renderReturn(){const slot=$('returnLine');if(slot){slot.replaceChildren();slot.hidden=true;}}
   // fresh: opened from a menu, so start at the calendar; the ‹ back link keeps a search open.
   function openArchive(fresh=false){
