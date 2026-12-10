@@ -185,9 +185,9 @@ td:last-child { color: var(--ink-soft); }
 /* 영상: 영상 크기에 딱 맞춘 틀 */
 .split { display: grid; gap: clamp(32px, 5vw, 96px); align-items: center; }
 .split.s9 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
-.split.s10 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.split.s10 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 .vcell { display: flex; justify-content: center; }
-.phone { --ar: 1080 / 2340; position: relative; margin: 0; aspect-ratio: var(--ar); height: min(84svh, 920px); max-width: 100%; padding: 10px; border-radius: 48px; background: #0d0919; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 60px 100px -40px rgba(0, 0, 0, .7), 0 0 90px -20px rgba(124, 95, 201, .45); display: grid; place-items: center; color: var(--night-soft); text-align: center; cursor: pointer; }
+.phone { --ar: 1080 / 2340; position: relative; margin: 0; aspect-ratio: var(--ar); height: min(74svh, 860px); max-width: 100%; padding: 10px; border-radius: 48px; background: #0d0919; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 60px 100px -40px rgba(0, 0, 0, .7), 0 0 90px -20px rgba(124, 95, 201, .45); display: grid; place-items: center; color: var(--night-soft); text-align: center; cursor: pointer; }
 .phone video { width: 100%; height: 100%; object-fit: cover; border-radius: 38px; display: block; background: #000; }
 .phone .ph { padding: var(--s3); }
 .phone .ph b { display: block; font-size: var(--t-body); font-weight: 500; }
@@ -196,6 +196,11 @@ td:last-child { color: var(--ink-soft); }
 .phone.has-video .ph { display: none; }
 .phone.drag { outline: 3px dashed var(--peach); outline-offset: 6px; }
 .phone input { display: none; }
+.vitem { display: flex; flex-direction: column; align-items: center; gap: var(--s2); min-width: 0; }
+.vcap { margin: 0; font-size: var(--t-small); font-weight: 500; letter-spacing: .04em; color: var(--night-soft); }
+.light .vcap { color: var(--ink-soft); }
+.vcell.duo { gap: clamp(16px, 2.4vw, 40px); }
+.duo .phone { height: min(70svh, 760px); }
 .s9 h2 .serif { font-size: 1.12em; }
 .split h2 { font-size: clamp(32px, 4vw, 60px); }
 .split .cols { margin-top: var(--s4); gap: var(--s3); }
@@ -208,6 +213,8 @@ td:last-child { color: var(--ink-soft); }
   .dot { margin-bottom: var(--s2); }
   .ln { display: inline; }
   .phone { height: min(76svh, 640px); }
+  .vcell.duo { flex-direction: column; align-items: center; }
+  .duo .phone { height: min(76svh, 640px); }
   th, td { padding: 16px 18px; }
   td:first-child { width: auto; }
   .nav a { padding: 9px 13px; }
@@ -374,19 +381,43 @@ td:last-child { color: var(--ink-soft); }
         <div class="col rv" style="--d:.16s"><h3>캘린더와 검색</h3><p>쌓인 기록을 날짜와 키워드로 바로 찾는다</p></div>
       </div>
     </div>
-    <div class="vcell rv" style="--d:.1s">
-      <figure class="phone" data-src="videos/demo-2.mp4">
-        <div class="ph"><b>시연 영상</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+    <div class="vcell duo rv" style="--d:.1s">
+      <div class="vitem"><figure class="phone" data-src="videos/demo-2.mp4">
+        <div class="ph"><b>기록하기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
         <input type="file" accept="video/*">
       </figure>
+        <p class="vcap">기록하기</p></div>
+      <div class="vitem"><figure class="phone" data-src="videos/demo-4.mp4">
+        <div class="ph"><b>검색하기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+        <input type="file" accept="video/*">
+      </figure>
+        <p class="vcap">검색하기</p></div>
     </div>
   </div>
 </section>
 
-<!-- 11 마무리 -->
-<section class="panel dark end" id="s11">
+<!-- 11 코멘트 + 영상 -->
+<section class="panel dark glow-left" id="s11" style="padding-top: clamp(56px, 6vw, 96px); padding-bottom: clamp(56px, 6vw, 96px);">
+  <div class="split s9">
+    <div>
+      <p class="eyebrow rv">11 — 되돌아보기</p>
+      <h2 class="rv" style="--d:.05s"><span class="ln">지난 기록에</span> <span class="ln"><span class="hl">코멘트</span>를 남긴다</span></h2>
+      <p class="quote rv" style="--d:.15s; color: var(--night-soft); font-weight: 400;">다시 읽다 떠오른 생각을 그 자리에 덧붙여 두세요</p>
+    </div>
+    <div class="vcell rv" style="--d:.1s">
+      <div class="vitem"><figure class="phone" data-src="videos/demo-3.mp4">
+        <div class="ph"><b>코멘트 남기기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+        <input type="file" accept="video/*">
+      </figure>
+        <p class="vcap">코멘트 남기기</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 마무리 -->
+<section class="panel dark end" id="s12">
   <div class="orb warm" data-speed="-.14" style="right: 12%; top: 12%; width: clamp(160px, 18vw, 350px); aspect-ratio: 1;"></div>
-  <p class="eyebrow rv">11 — 마무리</p>
+  <p class="eyebrow rv">12 — 마무리</p>
   <h2 class="rv" style="--d:.05s; margin-top: var(--s5);"><span class="ln">일기를 쓰는 일</span> <span class="ln">자체가 <span class="hl">힐링</span>이 되는 경험</span></h2>
   <p class="sub rv" style="--d:.12s">감정을 발견하고, 자유롭게 표현하고, 질문으로 되돌아보며 스스로를 이해하고 위로하는 시간</p>
   <p class="thanks rv" style="--d:.2s">감사합니다</p>
