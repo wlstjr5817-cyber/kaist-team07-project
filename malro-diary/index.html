@@ -185,7 +185,8 @@ td:last-child { color: var(--ink-soft); }
 /* 영상: 영상 크기에 딱 맞춘 틀 */
 .split { display: grid; gap: clamp(32px, 5vw, 96px); align-items: center; }
 .split.s9 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
-.split.s10 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.split.s10 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.split.s5 { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
 .vcell { display: flex; justify-content: center; }
 .phone { --ar: 1080 / 2340; position: relative; margin: 0; aspect-ratio: var(--ar); height: min(74svh, 860px); max-width: 100%; padding: 10px; border-radius: 48px; background: #0d0919; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 60px 100px -40px rgba(0, 0, 0, .7), 0 0 90px -20px rgba(124, 95, 201, .45); display: grid; place-items: center; color: var(--night-soft); text-align: center; cursor: pointer; }
 .phone video { width: 100%; height: 100%; object-fit: cover; border-radius: 38px; display: block; background: #000; }
@@ -207,7 +208,7 @@ td:last-child { color: var(--ink-soft); }
 
 /* 모바일 */
 @media (max-width: 860px) {
-  .c3, .cards, .s2body, .team, .split.s9, .split.s10 { grid-template-columns: minmax(0, 1fr); }
+  .c3, .cards, .s2body, .team, .split.s9, .split.s10, .split.s5 { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
   .steps::before { display: none; }
   .dot { margin-bottom: var(--s2); }
@@ -297,7 +298,9 @@ td:last-child { color: var(--ink-soft); }
 </section>
 
 <!-- 05 지향하는 것 -->
-<section class="panel light" id="s5">
+<section class="panel light" id="s5" style="padding-top: clamp(56px, 6vw, 96px); padding-bottom: clamp(56px, 6vw, 96px);">
+  <div class="split s5">
+    <div>
   <p class="eyebrow rv">05 — 말로일기가 지향하는 것</p>
   <h2 class="rv" style="--d:.05s">네 가지를 담을 수 있는 일기장</h2>
   <div class="cards">
@@ -307,6 +310,15 @@ td:last-child { color: var(--ink-soft); }
     <div class="card rv" style="--d:.24s"><span class="num">04</span><h3>일기를 넘어 확장</h3><p>순간의 감정과 기록이 이어지며 상방이 열린 서비스</p></div>
   </div>
   <p class="note rv">처음 구상했던 메모·사진 같은 기능은 덜어냈습니다.</p>
+    </div>
+    <div class="vcell rv" style="--d:.1s">
+      <div class="vitem"><figure class="phone" data-src="videos/demo-2.mp4">
+        <div class="ph"><b>기록하기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
+        <input type="file" accept="video/*">
+      </figure>
+        <p class="vcap">기록하기</p></div>
+    </div>
+  </div>
 </section>
 
 <!-- 06 타깃 -->
@@ -381,12 +393,7 @@ td:last-child { color: var(--ink-soft); }
         <div class="col rv" style="--d:.16s"><h3>캘린더와 검색</h3><p>쌓인 기록을 날짜와 키워드로 바로 찾는다</p></div>
       </div>
     </div>
-    <div class="vcell duo rv" style="--d:.1s">
-      <div class="vitem"><figure class="phone" data-src="videos/demo-2.mp4">
-        <div class="ph"><b>기록하기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
-        <input type="file" accept="video/*">
-      </figure>
-        <p class="vcap">기록하기</p></div>
+    <div class="vcell rv" style="--d:.1s">
       <div class="vitem"><figure class="phone" data-src="videos/demo-4.mp4">
         <div class="ph"><b>검색하기</b><span>영상 파일을 끌어다 놓거나 눌러서 선택</span></div>
         <input type="file" accept="video/*">
